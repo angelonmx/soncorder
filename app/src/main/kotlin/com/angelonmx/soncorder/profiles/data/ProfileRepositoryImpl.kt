@@ -21,7 +21,7 @@ class ProfileRepositoryImpl @Inject constructor(
     private val prefs: SharedPreferences =
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
-    private val _profiles = MutableStateFlow(loadProfiles())
+    private val _profiles = MutableStateFlow(withMissingBuiltIns(loadProfiles()))
     override val profiles: StateFlow<List<RecordingProfile>> = _profiles.asStateFlow()
 
     private val _selectedProfileId = MutableStateFlow(
@@ -142,6 +142,16 @@ class ProfileRepositoryImpl @Inject constructor(
                 }
             }
         }.getOrNull()?.takeIf { it.isNotEmpty() } ?: RecordingProfile.defaults()
+    }
+
+    /**
+     * Agrega los perfiles de fabrica que falten (por ejemplo uno nuevo de una
+     * version posterior) sin tocar los que ya tiene el usuario.
+     */
+    private fun withMissingBuiltIns(profiles: List<RecordingProfile>): List<RecordingProfile> {
+        val names = profiles.map { it.name }.toSet()
+        val missing = RecordingProfile.defaults().filter { it.name !in names }
+        return if (missing.isEmpty()) profiles else profiles + missing
     }
 
     private companion object {

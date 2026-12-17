@@ -149,6 +149,30 @@ data class RecordingProfile(
                 ),
                 builtIn = true,
             ),
+            /**
+             * Aproximacion al sonido de una nota de voz grabada en iPhone:
+             * graves recortados, cuerpo en los medios-bajos, presencia y un
+             * limitador que deja el nivel alto. No reproduce el procesamiento
+             * de Apple; es una cadena propia inspirada en ese sonido.
+             */
+            RecordingProfile(
+                name = "Tipo Apple",
+                containerId = ContainerId.MPEG4.name,
+                codecId = CodecId.AAC.name,
+                sampleRate = 48_000,
+                bitRateKbps = 192f,
+                channels = AudioChannels.MONO,
+                audioSource = 9, // MediaRecorder.AudioSource.UNPROCESSED
+                effects = listOf(
+                    EffectSettings.Equalizer(
+                        enabled = true,
+                        gainsDb = listOf(-6f, 2f, -2f, 0.5f, 2f, 1f, 0.5f, -4f),
+                        preampDb = 0f,
+                    ),
+                    EffectSettings.Limiter(enabled = true, thresholdDb = -1f, releaseMs = 80),
+                ),
+                builtIn = true,
+            ),
             RecordingProfile(
                 name = "Nota de voz",
                 containerId = ContainerId.MPEG4.name,
