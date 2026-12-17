@@ -14,40 +14,85 @@
             android:id="@+id/about_app_name"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textAppearance="?textAppearanceHeadlineSmall"
-            android:accessibilityHeading="true" />
+            android:accessibilityHeading="true"
+            android:textAppearance="?textAppearanceHeadlineSmall" />
 
-        <TextView
-            android:id="@+id/about_version"
+        <!-- Los cuatro datos: arquitectura instalada, arquitectura del
+             dispositivo, version y codigo de version. -->
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/margin_small"
-            android:textAppearance="?textAppearanceBodyMedium"
-            android:textColor="?colorOnSurfaceVariant" />
+            android:layout_marginTop="@dimen/margin_normal"
+            android:orientation="vertical">
 
-        <TextView
+            <TextView
+                android:id="@+id/about_label_installed_abi"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/about_installed_abi"
+                android:textAppearance="?textAppearanceTitleSmall" />
+
+            <TextView
+                android:id="@+id/about_installed_abi"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textAppearance="?textAppearanceBodyMedium"
+                android:textColor="?colorOnSurfaceVariant" />
+
+            <TextView
+                android:id="@+id/about_label_device_abi"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/margin_small"
+                android:text="@string/about_device_abi"
+                android:textAppearance="?textAppearanceTitleSmall" />
+
+            <TextView
+                android:id="@+id/about_device_abi"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textAppearance="?textAppearanceBodyMedium"
+                android:textColor="?colorOnSurfaceVariant" />
+
+            <TextView
+                android:id="@+id/about_label_version"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/margin_small"
+                android:text="@string/about_version_label"
+                android:textAppearance="?textAppearanceTitleSmall" />
+
+            <TextView
+                android:id="@+id/about_version"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textAppearance="?textAppearanceBodyMedium"
+                android:textColor="?colorOnSurfaceVariant" />
+
+            <TextView
+                android:id="@+id/about_label_version_code"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/margin_small"
+                android:text="@string/about_version_code_label"
+                android:textAppearance="?textAppearanceTitleSmall" />
+
+            <TextView
+                android:id="@+id/about_version_code"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textAppearance="?textAppearanceBodyMedium"
+                android:textColor="?colorOnSurfaceVariant" />
+
+        </LinearLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/about_repo_link"
+            style="@style/Widget.Material3.Button.TonalButton"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/margin_large"
-            android:text="@string/about_credits_title"
-            android:textAppearance="?textAppearanceTitleMedium"
-            android:accessibilityHeading="true" />
-
-        <TextView
-            android:id="@+id/about_credits"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/margin_small"
-            android:text="@string/about_credits_text"
-            android:textAppearance="?textAppearanceBodyMedium" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/about_author_link"
-            style="@style/Widget.Material3.Button.TextButton"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/margin_small"
-            android:text="@string/about_author_link" />
+            android:text="@string/about_repo_link" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/about_original_link"
@@ -70,6 +115,14 @@
             android:layout_marginTop="@dimen/margin_small"
             android:text="@string/about_license_text"
             android:textAppearance="?textAppearanceBodyMedium" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/margin_small"
+            android:text="@string/about_third_party_text"
+            android:textAppearance="?textAppearanceBodySmall"
+            android:textColor="?colorOnSurfaceVariant" />
 
     </LinearLayout>
 </ScrollView>
