@@ -172,7 +172,7 @@
     <!-- Acerca de -->
     <string name="about_version_format">Versión %1$s (%2$d)</string>
     <string name="about_credits_title">Créditos</string>
-    <string name="about_credits_text">SonCorder la hizo Ángel (angelonmx). Está construida sobre RecordingStudio, de Leonidius20, publicada bajo la licencia GNU GPL v3. El motor de audio, los perfiles, los efectos y las carpetas son de esta versión.</string>
+    <string name="about_credits_text">SonCorder la hizo Ángel (angelonmx). Está construida sobre RecordingStudio, de Leonidius20, publicada bajo la licencia GNU GPL v3. El motor de audio, los perfiles, los efectos y las carpetas son de esta versión.\n\nEl codificador MP3 es Shine, de Savonet (https://github.com/toots/shine), bajo licencia GNU LGPL v2.1, incluido dentro de la app; su código fuente está en ese mismo repositorio. Las grabaciones en M4A y OGG usan los codificadores AAC y Opus que trae Android.</string>
     <string name="about_author_link">Ángel en GitHub (angelonmx)</string>
     <string name="about_original_link">Proyecto original: RecordingStudio de Leonidius20</string>
     <string name="about_license_title">Licencia</string>

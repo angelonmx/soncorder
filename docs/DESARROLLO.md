@@ -55,3 +55,14 @@ en una máquina normal se puede subir a 3 GB.
 - Subir targetSdk de 36 a 37 cuando la prueba en Android 17 salga bien.
 - Fijar versionName y versionCode propios (hoy vienen del autoversion del proyecto original).
 - Sustituir el enlace del repositorio de reportes de fallos por el del repositorio de SonCorder.
+
+
+## Grabacion y codificacion
+
+- Captura: AudioRecord con la fuente del perfil (incluye SIN PROCESAR y VOZ PARA ACTUACION), mono o estereo, PCM de 16 bits.
+- WAV: se escribe PCM directamente, con los efectos aplicados en vivo.
+- M4A (AAC), OGG (Opus) y MP3: la captura PCM pasa por el motor de efectos y va directo al codificador, que escribe el archivo mientras se graba.
+  - M4A y OGG: MediaCodec + MediaMuxer (OGG necesita Android 10 o mas nuevo y codificador Opus en el telefono).
+  - MP3: Shine (LGPL-2.1), compilado como biblioteca nativa en app/src/main/cpp.
+- Si el codificador no arranca, la grabacion sigue en WAV y el archivo queda como .wav: nunca se pierde el audio.
+- Los formatos y los codificadores van amarrados: cada contenedor ofrece solo sus codigos validos y los perfiles con combinaciones imposibles se migran al abrirlos.
