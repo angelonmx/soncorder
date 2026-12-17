@@ -5,9 +5,16 @@ plugins {
     alias(libs.plugins.androidApplication)
     alias(libs.plugins.ksp)
     alias(libs.plugins.hilt)
-    id("com.github.alexfu.androidautoversion")
     id("androidx.navigation.safeargs.kotlin")
 }
+
+// Version de la app, igual que en los otros repos (version.properties)
+val versionProperties = Properties().apply {
+    val versionFile = rootProject.file("version.properties")
+    if (versionFile.exists()) versionFile.inputStream().use { load(it) }
+}
+val appVersionName: String = versionProperties.getProperty("VERSION_NAME", "1.0").trim()
+val appVersionCode: Int = versionProperties.getProperty("VERSION_CODE", "1000").trim().toInt()
 
 // Identidad de la app: todo se lee de branding.properties (un solo archivo)
 val branding = Properties().apply {
@@ -26,10 +33,10 @@ android {
         applicationId = brand("applicationId", "com.angelonmx.soncorder")
         minSdk = 21
         targetSdk = 36
-        versionCode = 9
-        versionName = "0.2"
+        versionCode = appVersionCode
+        versionName = appVersionName
 
-        resValue("string", "version_name", "0.2")
+        resValue("string", "version_name", appVersionName)
 
         externalNativeBuild {
             cmake {
@@ -80,6 +87,20 @@ android {
         )
     }
 
+    /**
+     * Tres APK como en los otros repos: arm64-v8a, armeabi-v7a y universal.
+     * Solo se activan cuando el workflow pasa -Psoncorder.splits=true, para no
+     * estorbar a los builds locales.
+     */
+    splits {
+        abi {
+            isEnable = project.findProperty("soncorder.splits") == "true"
+            reset()
+            include("arm64-v8a", "armeabi-v7a")
+            isUniversalApk = true
+        }
+    }
+
     signingConfigs {
         create("production") {
             storeFile = project.rootProject.file("android-keystore.jks")
@@ -110,7 +131,13 @@ android {
                 "proguard-rules.pro"
             )
 
-            signingConfig = signingConfigs.getByName("production")
+            // Si no hay llave de firma (por ejemplo en un push sin secretos),
+            // se firma con la de depuracion para que el build no falle.
+            signingConfig = if (project.rootProject.file("android-keystore.jks").exists()) {
+                signingConfigs.getByName("production")
+            } else {
+                signingConfigs.getByName("debug")
+            }
 
             resValue("string", "build_type_name", "release")
         }
