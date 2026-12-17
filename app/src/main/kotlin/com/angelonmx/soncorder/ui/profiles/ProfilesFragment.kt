@@ -209,6 +209,12 @@ class ProfilesFragment : Fragment() {
             when (it) {
                 is EffectSettings.Equalizer -> getString(R.string.effect_equalizer)
                 is EffectSettings.Limiter -> getString(R.string.effect_limiter)
+                is EffectSettings.HighPass -> getString(R.string.effect_high_pass)
+                is EffectSettings.Compressor -> getString(R.string.effect_compressor)
+                is EffectSettings.AutoGain -> getString(R.string.effect_auto_gain)
+                is EffectSettings.DeEsser -> getString(R.string.effect_de_esser)
+                is EffectSettings.NoiseGate -> getString(R.string.effect_noise_gate)
+                is EffectSettings.SilenceRemover -> getString(R.string.effect_silence_remover)
             }
         }
 

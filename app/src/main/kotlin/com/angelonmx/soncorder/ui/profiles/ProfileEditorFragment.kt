@@ -286,6 +286,227 @@ class ProfileEditorFragment : Fragment() {
         ) { content ->
             buildLimiterControls(content, limiter)
         }
+
+        buildAdvancedEffects()
+    }
+
+    /**
+     * Los efectos que no son el ecualizador ni el limitador: cada uno con su
+     * interruptor y sus ajustes, igual que los demas.
+     */
+    private fun buildAdvancedEffects() {
+        val highPass = effectOf<EffectSettings.HighPass>() ?: EffectSettings.HighPass()
+        effectCard(
+            title = getString(R.string.effect_high_pass),
+            enabled = highPass.enabled,
+            onToggle = { enabled -> updateEffect(highPass.copy(enabled = enabled)) },
+        ) { content ->
+            content.addView(
+                sliderRow(
+                    label = getString(R.string.effect_cutoff_hz),
+                    min = EffectSettings.HighPass.MIN_HZ.toInt(),
+                    max = EffectSettings.HighPass.MAX_HZ.toInt(),
+                    initial = highPass.cutoffHz.toInt(),
+                    unit = "Hz",
+                    onChange = { value -> updateEffect(highPass.copy(cutoffHz = value.toFloat())) },
+                )
+            )
+        }
+
+        val noiseGate = effectOf<EffectSettings.NoiseGate>() ?: EffectSettings.NoiseGate()
+        effectCard(
+            title = getString(R.string.effect_noise_gate),
+            enabled = noiseGate.enabled,
+            onToggle = { enabled -> updateEffect(noiseGate.copy(enabled = enabled)) },
+        ) { content ->
+            content.addView(
+                sliderRow(
+                    label = getString(R.string.effect_threshold_db),
+                    min = EffectSettings.NoiseGate.MIN_THRESHOLD_DB.toInt(),
+                    max = EffectSettings.NoiseGate.MAX_THRESHOLD_DB.toInt(),
+                    initial = noiseGate.thresholdDb.toInt(),
+                    unit = "dB",
+                    onChange = { value -> updateEffect(noiseGate.copy(thresholdDb = value.toFloat())) },
+                )
+            )
+            content.addView(
+                sliderRow(
+                    label = getString(R.string.effect_depth_db),
+                    min = 0,
+                    max = EffectSettings.NoiseGate.MAX_DEPTH_DB.toInt(),
+                    initial = noiseGate.depthDb.toInt(),
+                    unit = "dB",
+                    onChange = { value -> updateEffect(noiseGate.copy(depthDb = value.toFloat())) },
+                )
+            )
+        }
+
+        val deEsser = effectOf<EffectSettings.DeEsser>() ?: EffectSettings.DeEsser()
+        effectCard(
+            title = getString(R.string.effect_de_esser),
+            enabled = deEsser.enabled,
+            onToggle = { enabled -> updateEffect(deEsser.copy(enabled = enabled)) },
+        ) { content ->
+            content.addView(
+                sliderRow(
+                    label = getString(R.string.effect_center_hz),
+                    min = EffectSettings.DeEsser.MIN_HZ.toInt(),
+                    max = EffectSettings.DeEsser.MAX_HZ.toInt(),
+                    initial = deEsser.centerHz.toInt(),
+                    unit = "Hz",
+                    onChange = { value -> updateEffect(deEsser.copy(centerHz = value.toFloat())) },
+                )
+            )
+            content.addView(
+                sliderRow(
+                    label = getString(R.string.effect_threshold_db),
+                    min = EffectSettings.DeEsser.MIN_THRESHOLD_DB.toInt(),
+                    max = EffectSettings.DeEsser.MAX_THRESHOLD_DB.toInt(),
+                    initial = deEsser.thresholdDb.toInt(),
+                    unit = "dB",
+                    onChange = { value -> updateEffect(deEsser.copy(thresholdDb = value.toFloat())) },
+                )
+            )
+        }
+
+        val compressor = effectOf<EffectSettings.Compressor>() ?: EffectSettings.Compressor()
+        effectCard(
+            title = getString(R.string.effect_compressor),
+            enabled = compressor.enabled,
+            onToggle = { enabled -> updateEffect(compressor.copy(enabled = enabled)) },
+        ) { content ->
+            content.addView(
+                sliderRow(
+                    label = getString(R.string.effect_threshold_db),
+                    min = EffectSettings.Compressor.MIN_THRESHOLD_DB.toInt(),
+                    max = EffectSettings.Compressor.MAX_THRESHOLD_DB.toInt(),
+                    initial = compressor.thresholdDb.toInt(),
+                    unit = "dB",
+                    onChange = { value -> updateEffect(compressor.copy(thresholdDb = value.toFloat())) },
+                )
+            )
+            content.addView(
+                sliderRow(
+                    label = getString(R.string.effect_ratio),
+                    min = EffectSettings.Compressor.MIN_RATIO.toInt(),
+                    max = EffectSettings.Compressor.MAX_RATIO.toInt(),
+                    initial = compressor.ratio.toInt(),
+                    unit = ":1",
+                    onChange = { value -> updateEffect(compressor.copy(ratio = value.toFloat())) },
+                )
+            )
+            content.addView(
+                sliderRow(
+                    label = getString(R.string.effect_attack_ms),
+                    min = EffectSettings.Compressor.MIN_ATTACK_MS,
+                    max = EffectSettings.Compressor.MAX_ATTACK_MS,
+                    initial = compressor.attackMs,
+                    unit = "ms",
+                    onChange = { value -> updateEffect(compressor.copy(attackMs = value)) },
+                )
+            )
+            content.addView(
+                sliderRow(
+                    label = getString(R.string.effect_release_ms),
+                    min = EffectSettings.Compressor.MIN_RELEASE_MS,
+                    max = EffectSettings.Compressor.MAX_RELEASE_MS,
+                    initial = compressor.releaseMs,
+                    unit = "ms",
+                    onChange = { value -> updateEffect(compressor.copy(releaseMs = value)) },
+                )
+            )
+            content.addView(
+                sliderRow(
+                    label = getString(R.string.effect_makeup_db),
+                    min = EffectSettings.Compressor.MIN_MAKEUP_DB.toInt(),
+                    max = EffectSettings.Compressor.MAX_MAKEUP_DB.toInt(),
+                    initial = compressor.makeupDb.toInt(),
+                    unit = "dB",
+                    onChange = { value -> updateEffect(compressor.copy(makeupDb = value.toFloat())) },
+                )
+            )
+        }
+
+        val autoGain = effectOf<EffectSettings.AutoGain>() ?: EffectSettings.AutoGain()
+        effectCard(
+            title = getString(R.string.effect_auto_gain),
+            enabled = autoGain.enabled,
+            onToggle = { enabled -> updateEffect(autoGain.copy(enabled = enabled)) },
+        ) { content ->
+            content.addView(
+                sliderRow(
+                    label = getString(R.string.effect_target_db),
+                    min = EffectSettings.AutoGain.MIN_TARGET_DB.toInt(),
+                    max = EffectSettings.AutoGain.MAX_TARGET_DB.toInt(),
+                    initial = autoGain.targetDb.toInt(),
+                    unit = "dB",
+                    onChange = { value -> updateEffect(autoGain.copy(targetDb = value.toFloat())) },
+                )
+            )
+            content.addView(
+                sliderRow(
+                    label = getString(R.string.effect_max_gain_db),
+                    min = 0,
+                    max = EffectSettings.AutoGain.MAX_MAX_GAIN_DB.toInt(),
+                    initial = autoGain.maxGainDb.toInt(),
+                    unit = "dB",
+                    onChange = { value -> updateEffect(autoGain.copy(maxGainDb = value.toFloat())) },
+                )
+            )
+            content.addView(
+                sliderRow(
+                    label = getString(R.string.effect_speed_ms),
+                    min = EffectSettings.AutoGain.MIN_SPEED_MS,
+                    max = EffectSettings.AutoGain.MAX_SPEED_MS,
+                    initial = autoGain.speedMs,
+                    unit = "ms",
+                    onChange = { value -> updateEffect(autoGain.copy(speedMs = value)) },
+                )
+            )
+        }
+
+        val silenceRemover = effectOf<EffectSettings.SilenceRemover>()
+            ?: EffectSettings.SilenceRemover()
+        effectCard(
+            title = getString(R.string.effect_silence_remover),
+            enabled = silenceRemover.enabled,
+            onToggle = { enabled -> updateEffect(silenceRemover.copy(enabled = enabled)) },
+        ) { content ->
+            content.addView(
+                sliderRow(
+                    label = getString(R.string.effect_threshold_db),
+                    min = EffectSettings.SilenceRemover.MIN_THRESHOLD_DB.toInt(),
+                    max = EffectSettings.SilenceRemover.MAX_THRESHOLD_DB.toInt(),
+                    initial = silenceRemover.thresholdDb.toInt(),
+                    unit = "dB",
+                    onChange = { value ->
+                        updateEffect(silenceRemover.copy(thresholdDb = value.toFloat()))
+                    },
+                )
+            )
+            content.addView(
+                sliderRow(
+                    label = getString(R.string.effect_hold_ms),
+                    min = EffectSettings.SilenceRemover.MIN_HOLD_MS,
+                    max = EffectSettings.SilenceRemover.MAX_HOLD_MS,
+                    initial = silenceRemover.holdMs,
+                    unit = "ms",
+                    onChange = { value -> updateEffect(silenceRemover.copy(holdMs = value)) },
+                )
+            )
+        }
+    }
+
+    private inline fun <reified T : EffectSettings> effectOf(): T? =
+        current?.effects?.filterIsInstance<T>()?.firstOrNull()
+
+    /** Cambia el efecto del mismo tipo y deja los demas como estan. */
+    private fun updateEffect(effect: EffectSettings) {
+        current = current?.copy(
+            effects = current!!.effects.map {
+                if (it::class == effect::class) effect else it
+            }
+        )
     }
 
     private fun replaceEffect(effect: EffectSettings): List<EffectSettings> =

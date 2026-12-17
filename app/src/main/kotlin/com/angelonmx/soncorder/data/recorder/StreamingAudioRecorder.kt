@@ -165,6 +165,13 @@ class StreamingAudioRecorder(
                 }
                 maxAmplitudeValue = max(maxAmplitudeValue, peak)
 
+                // eliminador de silencios: si no hay voz, no se escribe nada
+                val detector = effectChain?.silenceDetector
+                if (detector != null && !detector.shouldWrite(shortScratch, samples)) {
+                    buffer.clear()
+                    continue
+                }
+
                 val currentSink = sink
                 if (currentSink != null) {
                     currentSink.write(shortScratch, samples)

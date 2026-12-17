@@ -134,6 +134,22 @@ class PcmAudioRecorder(
 
                 applyEffects(buffer, bytesRead)
 
+                // eliminador de silencios: si no hay voz, no se escribe nada
+                val detector = effectChain?.silenceDetector
+                if (detector != null) {
+                    val channels = monoOrStereo.numberOfChannels()
+                    val samples = bytesRead / 2
+                    if (shortScratch.size < samples) shortScratch = ShortArray(samples)
+                    buffer.position(0)
+                    buffer.order(ByteOrder.LITTLE_ENDIAN).asShortBuffer()
+                        .get(shortScratch, 0, samples)
+                    buffer.position(0)
+                    if (!detector.shouldWrite(shortScratch, samples)) {
+                        buffer.clear()
+                        continue
+                    }
+                }
+
                 outStream.channel.write(buffer)
                 // outStream.write(readBytesAsArray)
                 bytesRecorded += bytesRead

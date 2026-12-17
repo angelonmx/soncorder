@@ -28,6 +28,12 @@ object ProfileJson {
     private const val EFFECT_ENABLED = "enabled"
     private const val TYPE_EQUALIZER = "equalizer"
     private const val TYPE_LIMITER = "limiter"
+    private const val TYPE_HIGH_PASS = "highPass"
+    private const val TYPE_COMPRESSOR = "compressor"
+    private const val TYPE_AUTO_GAIN = "autoGain"
+    private const val TYPE_DE_ESSER = "deEsser"
+    private const val TYPE_NOISE_GATE = "noiseGate"
+    private const val TYPE_SILENCE_REMOVER = "silenceRemover"
 
     fun toJson(profile: RecordingProfile): JSONObject = JSONObject().apply {
         put(KEY_ID, profile.id)
@@ -83,6 +89,54 @@ object ProfileJson {
                     put("thresholdDb", effect.thresholdDb.toDouble())
                     put("releaseMs", effect.releaseMs)
                 })
+
+                is EffectSettings.HighPass -> array.put(JSONObject().apply {
+                    put(EFFECT_TYPE, TYPE_HIGH_PASS)
+                    put(EFFECT_ENABLED, effect.enabled)
+                    put("cutoffHz", effect.cutoffHz.toDouble())
+                })
+
+                is EffectSettings.Compressor -> array.put(JSONObject().apply {
+                    put(EFFECT_TYPE, TYPE_COMPRESSOR)
+                    put(EFFECT_ENABLED, effect.enabled)
+                    put("thresholdDb", effect.thresholdDb.toDouble())
+                    put("ratio", effect.ratio.toDouble())
+                    put("attackMs", effect.attackMs)
+                    put("releaseMs", effect.releaseMs)
+                    put("makeupDb", effect.makeupDb.toDouble())
+                })
+
+                is EffectSettings.AutoGain -> array.put(JSONObject().apply {
+                    put(EFFECT_TYPE, TYPE_AUTO_GAIN)
+                    put(EFFECT_ENABLED, effect.enabled)
+                    put("targetDb", effect.targetDb.toDouble())
+                    put("maxGainDb", effect.maxGainDb.toDouble())
+                    put("speedMs", effect.speedMs)
+                })
+
+                is EffectSettings.DeEsser -> array.put(JSONObject().apply {
+                    put(EFFECT_TYPE, TYPE_DE_ESSER)
+                    put(EFFECT_ENABLED, effect.enabled)
+                    put("centerHz", effect.centerHz.toDouble())
+                    put("thresholdDb", effect.thresholdDb.toDouble())
+                    put("ratio", effect.ratio.toDouble())
+                })
+
+                is EffectSettings.NoiseGate -> array.put(JSONObject().apply {
+                    put(EFFECT_TYPE, TYPE_NOISE_GATE)
+                    put(EFFECT_ENABLED, effect.enabled)
+                    put("thresholdDb", effect.thresholdDb.toDouble())
+                    put("depthDb", effect.depthDb.toDouble())
+                    put("attackMs", effect.attackMs)
+                    put("releaseMs", effect.releaseMs)
+                })
+
+                is EffectSettings.SilenceRemover -> array.put(JSONObject().apply {
+                    put(EFFECT_TYPE, TYPE_SILENCE_REMOVER)
+                    put(EFFECT_ENABLED, effect.enabled)
+                    put("thresholdDb", effect.thresholdDb.toDouble())
+                    put("holdMs", effect.holdMs)
+                })
             }
         }
         return array
@@ -93,6 +147,12 @@ object ProfileJson {
 
         var equalizer: EffectSettings.Equalizer? = null
         var limiter: EffectSettings.Limiter? = null
+        var highPass: EffectSettings.HighPass? = null
+        var compressor: EffectSettings.Compressor? = null
+        var autoGain: EffectSettings.AutoGain? = null
+        var deEsser: EffectSettings.DeEsser? = null
+        var noiseGate: EffectSettings.NoiseGate? = null
+        var silenceRemover: EffectSettings.SilenceRemover? = null
 
         for (index in 0 until array.length()) {
             val item = array.optJSONObject(index) ?: continue
@@ -120,12 +180,72 @@ object ProfileJson {
                         releaseMs = item.optInt("releaseMs", 60),
                     ).sanitized()
                 }
+
+                TYPE_HIGH_PASS -> {
+                    highPass = EffectSettings.HighPass(
+                        enabled = item.optBoolean(EFFECT_ENABLED, false),
+                        cutoffHz = item.optDouble("cutoffHz", 90.0).toFloat(),
+                    ).sanitized()
+                }
+
+                TYPE_COMPRESSOR -> {
+                    compressor = EffectSettings.Compressor(
+                        enabled = item.optBoolean(EFFECT_ENABLED, false),
+                        thresholdDb = item.optDouble("thresholdDb", -18.0).toFloat(),
+                        ratio = item.optDouble("ratio", 3.0).toFloat(),
+                        attackMs = item.optInt("attackMs", 10),
+                        releaseMs = item.optInt("releaseMs", 150),
+                        makeupDb = item.optDouble("makeupDb", 4.0).toFloat(),
+                    ).sanitized()
+                }
+
+                TYPE_AUTO_GAIN -> {
+                    autoGain = EffectSettings.AutoGain(
+                        enabled = item.optBoolean(EFFECT_ENABLED, false),
+                        targetDb = item.optDouble("targetDb", -18.0).toFloat(),
+                        maxGainDb = item.optDouble("maxGainDb", 12.0).toFloat(),
+                        speedMs = item.optInt("speedMs", 300),
+                    ).sanitized()
+                }
+
+                TYPE_DE_ESSER -> {
+                    deEsser = EffectSettings.DeEsser(
+                        enabled = item.optBoolean(EFFECT_ENABLED, false),
+                        centerHz = item.optDouble("centerHz", 7500.0).toFloat(),
+                        thresholdDb = item.optDouble("thresholdDb", -24.0).toFloat(),
+                        ratio = item.optDouble("ratio", 4.0).toFloat(),
+                    ).sanitized()
+                }
+
+                TYPE_NOISE_GATE -> {
+                    noiseGate = EffectSettings.NoiseGate(
+                        enabled = item.optBoolean(EFFECT_ENABLED, false),
+                        thresholdDb = item.optDouble("thresholdDb", -50.0).toFloat(),
+                        depthDb = item.optDouble("depthDb", 12.0).toFloat(),
+                        attackMs = item.optInt("attackMs", 5),
+                        releaseMs = item.optInt("releaseMs", 150),
+                    ).sanitized()
+                }
+
+                TYPE_SILENCE_REMOVER -> {
+                    silenceRemover = EffectSettings.SilenceRemover(
+                        enabled = item.optBoolean(EFFECT_ENABLED, false),
+                        thresholdDb = item.optDouble("thresholdDb", -45.0).toFloat(),
+                        holdMs = item.optInt("holdMs", 300),
+                    ).sanitized()
+                }
             }
         }
 
         return listOf(
+            highPass ?: EffectSettings.HighPass(),
+            noiseGate ?: EffectSettings.NoiseGate(),
             equalizer ?: EffectSettings.Equalizer(),
+            deEsser ?: EffectSettings.DeEsser(),
+            compressor ?: EffectSettings.Compressor(),
+            autoGain ?: EffectSettings.AutoGain(),
             limiter ?: EffectSettings.Limiter(),
+            silenceRemover ?: EffectSettings.SilenceRemover(),
         )
     }
 }

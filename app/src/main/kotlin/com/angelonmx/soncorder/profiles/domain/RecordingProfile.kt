@@ -164,12 +164,27 @@ data class RecordingProfile(
                 channels = AudioChannels.MONO,
                 audioSource = 9, // MediaRecorder.AudioSource.UNPROCESSED
                 effects = listOf(
+                    EffectSettings.HighPass(enabled = true, cutoffHz = 90f),
+                    // la supresion de ruido va apagada en este perfil, como se pidio
+                    EffectSettings.NoiseGate(enabled = false),
                     EffectSettings.Equalizer(
                         enabled = true,
                         gainsDb = listOf(-6f, 2f, -2f, 0.5f, 2f, 1f, 0.5f, -4f),
                         preampDb = 0f,
                     ),
+                    EffectSettings.DeEsser(enabled = true, centerHz = 7500f, thresholdDb = -24f, ratio = 3f),
+                    EffectSettings.Compressor(
+                        enabled = true,
+                        thresholdDb = -18f,
+                        ratio = 3f,
+                        attackMs = 10,
+                        releaseMs = 150,
+                        makeupDb = 4f,
+                    ),
+                    EffectSettings.AutoGain(enabled = true, targetDb = -18f, maxGainDb = 6f, speedMs = 400),
                     EffectSettings.Limiter(enabled = true, thresholdDb = -1f, releaseMs = 80),
+                    // el eliminador de silencios tambien va apagado
+                    EffectSettings.SilenceRemover(enabled = false),
                 ),
                 builtIn = true,
             ),

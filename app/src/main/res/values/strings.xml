@@ -339,4 +339,24 @@
 
     <string name="updates_start_available">Hay una versión nueva de SonCorder: %1$s.</string>
     <string name="updates_start_action">Ver</string>
+
+    <string name="effect_high_pass">Filtro paso alto</string>
+    <string name="effect_compressor">Compresor</string>
+    <string name="effect_auto_gain">Control automático de ganancia</string>
+    <string name="effect_de_esser">Desesibilizador</string>
+    <string name="effect_noise_gate">Supresión de ruido</string>
+    <string name="effect_silence_remover">Eliminador de silencios</string>
+
+    <string name="effect_cutoff_hz">Frecuencia de corte</string>
+    <string name="effect_threshold_db">Umbral</string>
+    <string name="effect_depth_db">Cuánto baja el ruido</string>
+    <string name="effect_center_hz">Frecuencia de las eses</string>
+    <string name="effect_ratio">Proporción</string>
+    <string name="effect_attack_ms">Ataque</string>
+    <string name="effect_release_ms">Liberación</string>
+    <string name="effect_makeup_db">Ganancia de compensación</string>
+    <string name="effect_target_db">Nivel objetivo</string>
+    <string name="effect_max_gain_db">Ganancia máxima</string>
+    <string name="effect_speed_ms">Velocidad</string>
+    <string name="effect_hold_ms">Silencio antes de cortar</string>
 </resources>

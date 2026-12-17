@@ -56,9 +56,159 @@ sealed class EffectSettings {
         }
     }
 
+    /** Filtro paso alto: quita el retumbe de debajo de la voz. */
+    data class HighPass(
+        override val enabled: Boolean = false,
+        val cutoffHz: Float = 90f,
+    ) : EffectSettings() {
+
+        fun sanitized(): HighPass = copy(cutoffHz = cutoffHz.coerceIn(MIN_HZ, MAX_HZ))
+
+        companion object {
+            const val MIN_HZ = 40f
+            const val MAX_HZ = 300f
+        }
+    }
+
+    /** Compresor: baja lo que pasa del umbral y empareja el volumen. */
+    data class Compressor(
+        override val enabled: Boolean = false,
+        val thresholdDb: Float = -18f,
+        val ratio: Float = 3f,
+        val attackMs: Int = 10,
+        val releaseMs: Int = 150,
+        val makeupDb: Float = 4f,
+    ) : EffectSettings() {
+
+        fun sanitized(): Compressor = copy(
+            thresholdDb = thresholdDb.coerceIn(MIN_THRESHOLD_DB, MAX_THRESHOLD_DB),
+            ratio = ratio.coerceIn(MIN_RATIO, MAX_RATIO),
+            attackMs = attackMs.coerceIn(MIN_ATTACK_MS, MAX_ATTACK_MS),
+            releaseMs = releaseMs.coerceIn(MIN_RELEASE_MS, MAX_RELEASE_MS),
+            makeupDb = makeupDb.coerceIn(MIN_MAKEUP_DB, MAX_MAKEUP_DB),
+        )
+
+        companion object {
+            const val MIN_THRESHOLD_DB = -48f
+            const val MAX_THRESHOLD_DB = 0f
+            const val MIN_RATIO = 1f
+            const val MAX_RATIO = 20f
+            const val MIN_ATTACK_MS = 1
+            const val MAX_ATTACK_MS = 200
+            const val MIN_RELEASE_MS = 20
+            const val MAX_RELEASE_MS = 1000
+            const val MIN_MAKEUP_DB = 0f
+            const val MAX_MAKEUP_DB = 24f
+        }
+    }
+
+    /** Control automatico de ganancia: lleva la voz a un nivel parejo. */
+    data class AutoGain(
+        override val enabled: Boolean = false,
+        val targetDb: Float = -18f,
+        val maxGainDb: Float = 12f,
+        val speedMs: Int = 300,
+    ) : EffectSettings() {
+
+        fun sanitized(): AutoGain = copy(
+            targetDb = targetDb.coerceIn(MIN_TARGET_DB, MAX_TARGET_DB),
+            maxGainDb = maxGainDb.coerceIn(0f, MAX_MAX_GAIN_DB),
+            speedMs = speedMs.coerceIn(MIN_SPEED_MS, MAX_SPEED_MS),
+        )
+
+        companion object {
+            const val MIN_TARGET_DB = -36f
+            const val MAX_TARGET_DB = -6f
+            const val MAX_MAX_GAIN_DB = 24f
+            const val MIN_SPEED_MS = 50
+            const val MAX_SPEED_MS = 2000
+        }
+    }
+
+    /** Desesibilizador: baja solo la banda de las eses. */
+    data class DeEsser(
+        override val enabled: Boolean = false,
+        val centerHz: Float = 7500f,
+        val thresholdDb: Float = -24f,
+        val ratio: Float = 4f,
+    ) : EffectSettings() {
+
+        fun sanitized(): DeEsser = copy(
+            centerHz = centerHz.coerceIn(MIN_HZ, MAX_HZ),
+            thresholdDb = thresholdDb.coerceIn(MIN_THRESHOLD_DB, MAX_THRESHOLD_DB),
+            ratio = ratio.coerceIn(1f, 10f),
+        )
+
+        companion object {
+            const val MIN_HZ = 4000f
+            const val MAX_HZ = 11000f
+            const val MIN_THRESHOLD_DB = -48f
+            const val MAX_THRESHOLD_DB = 0f
+        }
+    }
+
+    /**
+     * Supresion de ruido: compuerta de banda ancha. Cuando el nivel baja del
+     * umbral, se atenua el fondo [depthDb]; con voz no toca nada.
+     */
+    data class NoiseGate(
+        override val enabled: Boolean = false,
+        val thresholdDb: Float = -50f,
+        val depthDb: Float = 12f,
+        val attackMs: Int = 5,
+        val releaseMs: Int = 150,
+    ) : EffectSettings() {
+
+        fun sanitized(): NoiseGate = copy(
+            thresholdDb = thresholdDb.coerceIn(MIN_THRESHOLD_DB, MAX_THRESHOLD_DB),
+            depthDb = depthDb.coerceIn(0f, MAX_DEPTH_DB),
+            attackMs = attackMs.coerceIn(1, 100),
+            releaseMs = releaseMs.coerceIn(20, 2000),
+        )
+
+        companion object {
+            const val MIN_THRESHOLD_DB = -80f
+            const val MAX_THRESHOLD_DB = -20f
+            const val MAX_DEPTH_DB = 60f
+        }
+    }
+
+    /**
+     * Eliminador de silencios: mientras no haya voz, la grabacion no escribe
+     * nada, asi el archivo no tiene pausas largas. [holdMs] es cuanto silencio
+     * se deja antes de cortar.
+     */
+    data class SilenceRemover(
+        override val enabled: Boolean = false,
+        val thresholdDb: Float = -45f,
+        val holdMs: Int = 300,
+    ) : EffectSettings() {
+
+        fun sanitized(): SilenceRemover = copy(
+            thresholdDb = thresholdDb.coerceIn(MIN_THRESHOLD_DB, MAX_THRESHOLD_DB),
+            holdMs = holdMs.coerceIn(MIN_HOLD_MS, MAX_HOLD_MS),
+        )
+
+        companion object {
+            const val MIN_THRESHOLD_DB = -80f
+            const val MAX_THRESHOLD_DB = -20f
+            const val MIN_HOLD_MS = 100
+            const val MAX_HOLD_MS = 2000
+        }
+    }
+
     companion object {
         /** Todos los efectos que la app sabe procesar, apagados. */
-        fun defaults(): List<EffectSettings> = listOf(Equalizer(), Limiter())
+        fun defaults(): List<EffectSettings> = listOf(
+            HighPass(),
+            NoiseGate(),
+            Equalizer(),
+            DeEsser(),
+            Compressor(),
+            AutoGain(),
+            Limiter(),
+            SilenceRemover(),
+        )
 
         fun hasAnyEnabled(effects: List<EffectSettings>): Boolean = effects.any { it.enabled }
     }

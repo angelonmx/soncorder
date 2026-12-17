@@ -105,13 +105,36 @@ class EffectChain(
 ) : AudioProcessor {
 
     private val processors: List<AudioProcessor> = buildList {
+        // El orden importa: primero se limpia (paso alto y ruido), luego se
+        // moldea el tono, y al final se controla el nivel y se limitan los picos.
+        effects.filterIsInstance<EffectSettings.HighPass>()
+            .firstOrNull { it.enabled }
+            ?.let { add(HighPassProcessor(it, sampleRate)) }
+        effects.filterIsInstance<EffectSettings.NoiseGate>()
+            .firstOrNull { it.enabled }
+            ?.let { add(NoiseGateProcessor(it, sampleRate)) }
         effects.filterIsInstance<EffectSettings.Equalizer>()
             .firstOrNull { it.enabled }
             ?.let { add(EqualizerProcessor(it, sampleRate)) }
+        effects.filterIsInstance<EffectSettings.DeEsser>()
+            .firstOrNull { it.enabled }
+            ?.let { add(DeEsserProcessor(it, sampleRate)) }
+        effects.filterIsInstance<EffectSettings.Compressor>()
+            .firstOrNull { it.enabled }
+            ?.let { add(CompressorProcessor(it, sampleRate)) }
+        effects.filterIsInstance<EffectSettings.AutoGain>()
+            .firstOrNull { it.enabled }
+            ?.let { add(AutoGainProcessor(it, sampleRate)) }
         effects.filterIsInstance<EffectSettings.Limiter>()
             .firstOrNull { it.enabled }
             ?.let { add(LimiterProcessor(it, sampleRate)) }
     }
+
+    /** Eliminador de silencios del perfil, si esta encendido. */
+    val silenceDetector: SilenceDetector? = effects
+        .filterIsInstance<EffectSettings.SilenceRemover>()
+        .firstOrNull { it.enabled }
+        ?.let { SilenceDetector(it, sampleRate) }
 
     val isEmpty: Boolean get() = processors.isEmpty()
 
