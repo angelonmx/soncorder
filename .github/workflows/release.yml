@@ -59,7 +59,7 @@ jobs:
           fi
 
       - name: Pruebas unitarias
-        run: ./gradlew --no-daemon :app:testFullReleaseUnitTest
+        run: ./gradlew --no-daemon :app:testFullDebugUnitTest
 
       - name: Compilar los tres APK
         env:
