@@ -270,4 +270,53 @@
     <string name="error_a11y_label">Error: no válido</string>
     <string name="character_counter_content_description">Caracteres escritos: %1$d de %2$d</string>
     <string name="character_counter_overflowed_content_description">Límite de caracteres superado: %1$d de %2$d</string>
+
+    <!-- Controles del reproductor y textos de la biblioteca de audio -->
+    <string name="exo_controls_play_description">Reproducir</string>
+    <string name="exo_controls_pause_description">Pausar</string>
+    <string name="exo_controls_next_description">Siguiente</string>
+    <string name="exo_controls_previous_description">Anterior</string>
+    <string name="exo_controls_repeat_all_description">Modo actual: repetir todo. Cambiar el modo de repetición</string>
+    <string name="exo_controls_repeat_off_description">Modo actual: sin repetición. Cambiar el modo de repetición</string>
+    <string name="exo_controls_repeat_one_description">Modo actual: repetir una. Cambiar el modo de repetición</string>
+    <string name="exo_controls_shuffle_on_description">Aleatorio activado. Cambiar el modo aleatorio</string>
+    <string name="exo_controls_shuffle_off_description">Aleatorio desactivado. Cambiar el modo aleatorio</string>
+    <string name="exo_controls_settings_description">Ajustes del reproductor</string>
+    <string name="exo_controls_show">Mostrar los controles del reproductor</string>
+    <string name="exo_controls_hide">Ocultar los controles del reproductor</string>
+    <string name="exo_controls_overflow_show_description">Mostrar ajustes adicionales</string>
+    <string name="exo_controls_overflow_hide_description">Ocultar ajustes adicionales</string>
+    <string name="exo_track_selection_title_audio">Audio</string>
+    <string name="exo_track_selection_none">Ninguna</string>
+    <string name="exo_track_selection_auto">Automática</string>
+    <string name="exo_track_mono">Mono</string>
+    <string name="exo_track_stereo">Estéreo</string>
+    <string name="exo_track_unknown">Desconocida</string>
+    <string name="exo_track_bitrate">%1$s bps</string>
+    <string name="media3_controls_seek_to_next_description">Ir al siguiente</string>
+    <string name="media3_controls_seek_to_previous_description">Ir al anterior</string>
+    <string name="error_message_io">Error de entrada o salida</string>
+    <string name="error_message_invalid_state">No se puede hacer eso ahora</string>
+    <string name="error_message_not_supported">Esta app no puede hacer eso</string>
+    <string name="error_message_permission_denied">Acceso denegado</string>
+    <string name="error_message_authentication_expired">Inicia sesión para usar esta app</string>
+    <string name="error_message_content_already_playing">Ese contenido ya se está reproduciendo</string>
+    <string name="error_message_disconnected">Se perdió la conexión con la app de música</string>
+    <string name="error_message_end_of_playlist">No hay nada más en la cola</string>
+    <string name="error_message_concurrent_stream_limit">Se está escuchando en demasiados dispositivos</string>
+    <string name="error_message_parental_control_restricted">Ese contenido está bloqueado</string>
+    <string name="error_message_skip_limit_reached">No se pueden saltar más pistas</string>
+    <string name="error_message_not_available_in_region">Ese contenido no está disponible aquí</string>
+    <string name="material_slider_range_start">Inicio del rango</string>
+    <string name="material_slider_value">Valor</string>
+    <string name="mtrl_checkbox_state_description_unchecked">Sin marcar</string>
+    <string name="mtrl_checkbox_state_description_checked">Marcado</string>
+    <string name="mtrl_checkbox_state_description_indeterminate">Parcialmente marcado</string>
+
+    <string name="media3_controls_play_description">Reproducir</string>
+    <string name="media3_controls_pause_description">Pausar</string>
+    <string name="exo_controls_playback_speed">Velocidad de reproducción</string>
+    <string name="exo_controls_time_placeholder">%1$s / %2$s</string>
+    <string name="exo_track_unknown_name">Desconocida</string>
+    <string name="exo_item_list">%1$s, %2$s</string>
 </resources>
