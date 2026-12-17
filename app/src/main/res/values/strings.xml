@@ -1,56 +1,56 @@
 <resources>
 
-    <string name="nav_title_record">Record</string>
-    <string name="nav_title_recordings">Recordings</string>
-    <string name="nav_title_settings">Settings</string>
+    <string name="nav_title_record">Grabación</string>
+    <string name="nav_title_recordings">Grabaciones</string>
+    <string name="nav_title_settings">Ajustes</string>
 
-    <string name="btn_rec_desc">Record</string>
-    <string name="btn_pause_desc">Pause</string>
+    <string name="btn_rec_desc">Grabar</string>
+    <string name="btn_pause_desc">Pausar</string>
 
-    <string name="rec_service_desc">Records audio from the microphone</string>
-    <string name="recordings_list_action_rename">Rename</string>
-    <string name="recordings_list_action_delete_forever">Delete forever</string>
-    <string name="recordings_list_action_trash">Move to trash</string>
-    <string name="recordings_list_title">Recordings</string>
-    <string name="recordings_list_action_share">Share</string>
-    <string name="recordings_list_choose_new_name">Type new name</string>
-    <string name="new_name">New name</string>
-    <string name="prefs_stop_recording_on_low_battery">Stop recording on low battery</string>
-    <string name="prefs_stop_recording_on_low_storage">Stop recording on low storage</string>
-    <string name="prefs_pause_recording_on_incoming_call">Pause recording on incoming call</string>
-    <string name="prefs_recording_control">Recording control</string>
-    <string name="prefs_about_app_legal_documents"><![CDATA[About app & legal documents]]></string>
-    <string name="prefs_github_repository">Github Repository</string>
-    <string name="prefs_github_repo_summary"><![CDATA[Report bugs, suggest improvements & view source code]]></string>
+    <string name="rec_service_desc">Graba audio del micrófono</string>
+    <string name="recordings_list_action_rename">Renombrar</string>
+    <string name="recordings_list_action_delete_forever">Eliminar definitivamente</string>
+    <string name="recordings_list_action_trash">Mover a la papelera</string>
+    <string name="recordings_list_title">Grabaciones</string>
+    <string name="recordings_list_action_share">Compartir</string>
+    <string name="recordings_list_choose_new_name">Escribe el nuevo nombre</string>
+    <string name="new_name">Nombre nuevo</string>
+    <string name="prefs_stop_recording_on_low_battery">Detener la grabación con batería baja</string>
+    <string name="prefs_stop_recording_on_low_storage">Detener la grabación con poco espacio</string>
+    <string name="prefs_pause_recording_on_incoming_call">Pausar la grabación en llamada entrante</string>
+    <string name="prefs_recording_control">Control de la grabación</string>
+    <string name="prefs_about_app_legal_documents"><![CDATA[Acerca de la app y documentos legales]]></string>
+    <string name="prefs_github_repository">Repositorio en GitHub</string>
+    <string name="prefs_github_repo_summary"><![CDATA[Reporta fallos, sugiere mejoras y consulta el código]]></string>
 
     <string name="stop_on_low_battery_pref_key" translatable="false">pause_on_low_battery</string>
     <string name="stop_on_low_storage_pref_key" translatable="false">pause_on_storage</string>
     <string name="pause_on_call_pref_key" translatable="false">pause_on_call</string>
-    <string name="permissions_rationale">The app needs audio recording permission to work. In addition, the notification permission is needed to notify you if a recording is continuing in background after you left the app, or if an ongoing recording was stopped due to running out of battery or storage.</string>
-    <string name="permissions_rationale_grant_in_settings">%1$s\n\nYou need to grant the permissions manually in the Settings.</string>
-    <string name="phone_state_permission_rationale">In order to pause recording on incoming phone call, the app needs the permission to read phone state.</string>
+    <string name="permissions_rationale">La app necesita permiso para grabar audio. Además, el permiso de notificaciones es necesario para avisarte si una grabación sigue en segundo plano cuando sales de la app, o si una grabación en curso se detuvo por quedarse sin batería o sin espacio.</string>
+    <string name="permissions_rationale_grant_in_settings">%1$s\n\nTienes que conceder los permisos a mano en los Ajustes del sistema.</string>
+    <string name="phone_state_permission_rationale">Para pausar la grabación en una llamada entrante, la app necesita permiso para leer el estado del teléfono.</string>
 
-    <string name="crash_copy_stacktrace">Copy crash data</string>
-    <string name="crash_stacktrace_copied">Crash data copied</string>
+    <string name="crash_copy_stacktrace">Copiar datos del fallo</string>
+    <string name="crash_stacktrace_copied">Datos del fallo copiados</string>
     <string name="github_bug_reporting_url" translatable="false">https://github.com/Leonidius20/RecordingStudio/issues</string>
-    <string name="crash_explanation">The app has crashed. If you want to report this crash, please copy the crash data to the clipboard, create an issue on GitHub explaining the circumstances of the crash, and paste the crash data into the description.</string>
+    <string name="crash_explanation">La app se cerró por un fallo. Si quieres reportarlo, copia los datos del fallo al portapapeles, abre un reporte en GitHub explicando qué pasó y pega los datos en la descripción.</string>
 
-    <string name="settings_app_version">App version</string>
-    <string name="settings_app_flavor">App flavor</string>
-    <string name="settings_build_type">Build type</string>
-    <string name="notif_recording_in_progress">Recording in progress</string>
-    <string name="notif_recording_paused">Recording is paused</string>
-    <string name="notif_action_pause">Pause</string>
-    <string name="notif_action_resume">Resume</string>
-    <string name="notif_action_stop">Stop</string>
-    <string name="btn_audio_settings_desc">Audio Settings</string>
-    <string name="btn_rec_stop_desc">Stop</string>
-
-
-    <string name="recs_list_action_mode_num_selected">%1$d selected</string>
-    <string name="recordings_list_empty">There are no recordings yet</string>
+    <string name="settings_app_version">Versión de la app</string>
+    <string name="settings_app_flavor">Variante de la app</string>
+    <string name="settings_build_type">Tipo de compilación</string>
+    <string name="notif_recording_in_progress">Grabación en curso</string>
+    <string name="notif_recording_paused">La grabación está en pausa</string>
+    <string name="notif_action_pause">Pausar</string>
+    <string name="notif_action_resume">Reanudar</string>
+    <string name="notif_action_stop">Detener</string>
+    <string name="btn_audio_settings_desc">Ajustes de audio</string>
+    <string name="btn_rec_stop_desc">Detener</string>
 
 
-    <string name="file_delete_failure">Failed to delete files</string>
-    <string name="recordings_list_action_edit">Edit recording</string>
+    <string name="recs_list_action_mode_num_selected">%1$d seleccionadas</string>
+    <string name="recordings_list_empty">Todavía no hay grabaciones</string>
+
+
+    <string name="file_delete_failure">No se pudieron eliminar los archivos</string>
+    <string name="recordings_list_action_edit">Editar grabación</string>
 </resources>

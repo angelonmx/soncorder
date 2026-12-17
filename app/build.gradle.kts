@@ -9,18 +9,34 @@ plugins {
     id("androidx.navigation.safeargs.kotlin")
 }
 
+// Identidad de la app: todo se lee de branding.properties (un solo archivo)
+val branding = Properties().apply {
+    val brandingFile = rootProject.file("branding.properties")
+    if (brandingFile.exists()) brandingFile.inputStream().use { load(it) }
+}
+fun brand(key: String, fallback: String): String =
+    (branding.getProperty(key) ?: fallback).trim()
+
 android {
     namespace = "io.github.leonidius20.recorder"
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "io.github.leonidius20.recorder"
+        applicationId = brand("applicationId", "com.angelonmx.soncorder")
         minSdk = 21
         targetSdk = 36
         versionCode = androidAutoVersion.versionCode
         versionName = androidAutoVersion.versionName
 
         resValue("string", "version_name", androidAutoVersion.versionName)
+
+        // Nombre visible y formatos propios, definidos en branding.properties
+        resValue("string", "app_name", brand("appName", "SonCorder"))
+        resValue("string", "app_name_short", brand("appNameShort", "SonCorder"))
+        buildConfigField("String", "BRAND_FILE_PREFIX", "\"${brand("filePrefix", "SC")}\"")
+        buildConfigField("String", "BRAND_BACKUP_EXTENSION", "\"${brand("backupExtension", "scbk")}\"")
+        buildConfigField("String", "BRAND_PROFILE_EXTENSION", "\"${brand("profileExtension", "scp")}\"")
+        manifestPlaceholders["brandName"] = brand("appName", "SonCorder")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
