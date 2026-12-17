@@ -162,6 +162,7 @@ class HomeViewImpl(
                 folder = choice.folder,
                 profileId = choice.profile.id,
                 effects = choice.profile.effects,
+                bitRateKbps = choice.profile.bitRateKbps?.toInt(),
             )
 
             ContextCompat.startForegroundService(

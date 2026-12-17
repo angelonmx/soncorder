@@ -24,13 +24,24 @@ class RecordingSetup @Inject constructor() {
     @Volatile
     var effects: List<EffectSettings> = emptyList()
 
+    /** Bitrate del perfil, en kbps, para recomprimir al procesar. */
+    @Volatile
+    var bitRateKbps: Int? = null
+
     val hasEffects: Boolean get() = EffectSettings.hasAnyEnabled(effects)
 
-    fun update(name: String?, folder: String, profileId: String?, effects: List<EffectSettings>) {
+    fun update(
+        name: String?,
+        folder: String,
+        profileId: String?,
+        effects: List<EffectSettings>,
+        bitRateKbps: Int? = null,
+    ) {
         this.name = name
         this.folder = folder
         this.profileId = profileId
         this.effects = effects
+        this.bitRateKbps = bitRateKbps
     }
 
     fun clear() {
@@ -38,5 +49,6 @@ class RecordingSetup @Inject constructor() {
         folder = ""
         profileId = null
         effects = emptyList()
+        bitRateKbps = null
     }
 }

@@ -71,6 +71,7 @@ class HomeStoreFactory @Inject constructor(
 
     class HomeExecutorImpl @Inject constructor(
         private val recorderServiceLauncher: RecordAudioUseCase,
+        private val postProcessor: com.angelonmx.soncorder.data.recorder.CompressedAudioPostProcessor,
     ) : CoroutineExecutor<Intent, Action, State, Msg, Label>() {
 
         override fun executeIntent(intent: Intent) {
@@ -104,6 +105,10 @@ class HomeStoreFactory @Inject constructor(
 
                                 // todo: no casting
                                 val uri = (recorderServiceLauncher.file as OutputFileImpl).fileUri
+
+                                // en formatos comprimidos los efectos se aplican al terminar
+                                postProcessor.processIfNeeded(uri)
+
                                 publish(Label.NotifyRecordingDone(uri))
                             }
                         }

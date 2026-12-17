@@ -7,6 +7,7 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.angelonmx.soncorder.common.ui.R
+import com.angelonmx.soncorder.R as AppR
 import com.angelonmx.soncorder.common.ui.ifDifferentFrom
 
 /**
@@ -60,6 +61,7 @@ class RecordingsListAdapter(
         internal fun updateName(newName: String) {
             root.invokeWhenInflated {
                 binding.txtHeadline.text = newName
+                updateRowDescription()
             }
         }
 
@@ -82,10 +84,34 @@ class RecordingsListAdapter(
 
         fun updateDuration(newDuration: String) = root.invokeWhenInflated {
             binding.durationText.text = newDuration
+            updateRowDescription()
+        }
+
+        /**
+         * Una sola parada de TalkBack por fila: nombre, duracion y tamano,
+         * en vez de tres textos sueltos.
+         */
+        private fun updateRowDescription() = root.invokeWhenInflated {
+            val name = binding.txtHeadline.text?.toString().orEmpty()
+            val duration = binding.durationText.text?.toString().orEmpty()
+            val size = binding.sizeText.text?.toString().orEmpty()
+
+            val parts = buildList {
+                if (name.isNotBlank()) add(name)
+                if (duration.isNotBlank()) {
+                    add(context.getString(AppR.string.recording_row_duration, duration))
+                }
+                if (size.isNotBlank()) {
+                    add(context.getString(AppR.string.recording_row_size, size))
+                }
+            }
+
+            binding.root.contentDescription = parts.joinToString(". ")
         }
 
         fun updateSize(newSize: String) = root.invokeWhenInflated {
             binding.sizeText.text = newSize
+            updateRowDescription()
         }
 
         // depends on selection state

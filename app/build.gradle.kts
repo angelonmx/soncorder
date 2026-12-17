@@ -30,6 +30,18 @@ android {
 
         resValue("string", "version_name", androidAutoVersion.versionName)
 
+        // Permite compilar solo para una ABI, por ejemplo
+        //   ./gradlew assembleFullDebug -Psoncorder.abiFilter=arm64-v8a
+        (project.findProperty("soncorder.abiFilter") as String?)
+            ?.trim()
+            ?.takeIf { it.isNotEmpty() }
+            ?.let { filter ->
+                ndk {
+                    abiFilters += filter.split(",").map { it.trim() }
+                    debugSymbolLevel = "NONE"
+                }
+            }
+
         // Nombre visible y formatos propios, definidos en branding.properties
         resValue("string", "app_name", brand("appName", "SonCorder"))
         resValue("string", "app_name_short", brand("appNameShort", "SonCorder"))
@@ -95,6 +107,25 @@ android {
             resValue("string", "build_type_name", "release")
         }
 
+        /**
+         * Build de prueba para instalar en el telefono: igual que release
+         * (minificado y sin recursos de sobra) pero depurable y firmado con
+         * la llave de debug, para que se pueda instalar sin keystore propia.
+         */
+        create("prueba") {
+            initWith(getByName("release"))
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
+            isDebuggable = true
+            signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += listOf("release")
+            resValue("string", "build_type_name", "prueba")
+        }
+
         debug {
             resValue("string", "build_type_name", "debug")
 
@@ -111,6 +142,16 @@ android {
         targetCompatibility = JavaVersion.VERSION_1_8
 
         isCoreLibraryDesugaringEnabled = true
+    }
+
+    // Para el APK de prueba se comprimen las librerias nativas dentro del
+    // APK (asi pesa mucho menos). En release se dejan como estan.
+    packaging {
+        if (project.findProperty("soncorder.compressNativeLibs") == "true") {
+            jniLibs {
+                useLegacyPackaging = true
+            }
+        }
     }
 
     buildFeatures {

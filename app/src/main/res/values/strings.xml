@@ -177,4 +177,6 @@
     <string name="about_original_link">Proyecto original: RecordingStudio de Leonidius20</string>
     <string name="about_license_title">Licencia</string>
     <string name="about_license_text">GNU General Public License, versión 3. Puedes usar, estudiar, modificar y redistribuir esta app siempre que la versión que distribuyas siga siendo libre y con el mismo código disponible.</string>
+    <string name="recording_row_duration">Duración %1$s</string>
+    <string name="recording_row_size">Tamaño %1$s</string>
 </resources>
