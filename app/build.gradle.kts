@@ -122,8 +122,10 @@ android {
          */
         create("prueba") {
             initWith(getByName("release"))
-            isMinifyEnabled = true
-            isShrinkResources = true
+            // sin R8: el APK de prueba se arma rapido y se instala igual;
+            // el minificado se usa en release
+            isMinifyEnabled = false
+            isShrinkResources = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
