@@ -32,6 +32,17 @@
         android:label="@string/profile_editor_title_edit" />
 
     <fragment
+        android:id="@+id/folder_recordings"
+        android:name="com.angelonmx.soncorder.ui.recordings_list.view.RecordingsListFragment"
+        android:label="@string/nav_title_folders">
+        <argument
+            android:name="folder"
+            app:argType="string"
+            app:nullable="true"
+            android:defaultValue="@null" />
+    </fragment>
+
+    <fragment
         android:id="@+id/navigation_recordings_list"
         android:name="com.angelonmx.soncorder.ui.recordings_list.view.RecordingsListFragment"
         android:label="@string/nav_title_recordings"

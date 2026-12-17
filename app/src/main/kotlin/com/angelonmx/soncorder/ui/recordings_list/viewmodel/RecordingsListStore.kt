@@ -99,12 +99,12 @@ class RecordingsListStoreFactory @Inject constructor(
     // todo: maybe inject provider<Executor> and then @Bind ExecutorImpl
 ) {
 
-    fun create(): RecordingsListStore = object : RecordingsListStore, Store<Intent, State, Label> by storeFactory.create(
+    fun create(folderFilter: String? = null): RecordingsListStore = object : RecordingsListStore, Store<Intent, State, Label> by storeFactory.create(
         name = "RecordingsListStore",
         initialState = State(),
         bootstrapper = SimpleBootstrapper(Action.SubscribeToRecordingsList),
         executorFactory = {
-            executorProvider.get()
+            executorProvider.get().also { it.folderFilter = folderFilter }
         },
         reducer = { msg: Msg ->
             Timber.d("Got message $msg")
@@ -164,6 +164,9 @@ class RecordingsListStoreFactory @Inject constructor(
     class ExecutorImpl @Inject constructor(
         private val repository: RecordingsListRepository,
     ) : CoroutineExecutor<Intent, Action, State, Msg, Label>() {
+
+        /** Carpeta visible; null = todas las grabaciones. */
+        var folderFilter: String? = null
 
         override fun executeIntent(intent: Intent) {
             when(intent) {
@@ -232,13 +235,18 @@ class RecordingsListStoreFactory @Inject constructor(
             when(action) {
                 is Action.SubscribeToRecordingsList -> {
                     scope.launch {
-                        repository.recordings.collect {
-                            dispatch(Msg.ListUpdated(it))
+                        repository.recordings.collect { allRecordings ->
+                            // Si hay carpeta seleccionada solo se muestran sus grabaciones
+                            val visible = folderFilter?.let { folder ->
+                                allRecordings.filter { it.folder == folder }
+                            } ?: allRecordings
+
+                            dispatch(Msg.ListUpdated(visible))
 
                             val playerConnected = state().playerConnected
                             Timber.d("Updated rec list. Player connected = $playerConnected")
                             if (playerConnected) {
-                                publish(Label.UpdatePlayerItems(it))
+                                publish(Label.UpdatePlayerItems(visible))
                             }
                         }
                     }

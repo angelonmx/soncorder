@@ -29,6 +29,76 @@ class SettingsFragment : PreferenceFragmentCompat() {
     @Inject
     lateinit var importHandler: ImportFileSettingHandler
 
+    @Inject
+    lateinit var backupManager: com.angelonmx.soncorder.backup.BackupManager
+
+    private val createProfilesFile = registerForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.CreateDocument("application/json")
+    ) { uri ->
+        uri ?: return@registerForActivityResult
+        writeTo(uri, backupManager.exportProfilesJson(), R.string.settings_export_profiles_done)
+    }
+
+    private val createBackupFile = registerForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.CreateDocument("application/json")
+    ) { uri ->
+        uri ?: return@registerForActivityResult
+        writeTo(uri, backupManager.exportBackupJson(), R.string.settings_export_backup_done)
+    }
+
+    private val openProfilesFile = registerForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        uri ?: return@registerForActivityResult
+        val raw = readFrom(uri) ?: return@registerForActivityResult
+        backupManager.importProfilesJson(raw)
+            .onSuccess { count ->
+                toast(getString(R.string.settings_import_profiles_done, count))
+            }
+            .onFailure { error ->
+                toast(error.message ?: getString(R.string.settings_import_failed))
+            }
+    }
+
+    private val openBackupFile = registerForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        uri ?: return@registerForActivityResult
+        val raw = readFrom(uri) ?: return@registerForActivityResult
+        backupManager.importBackupJson(raw)
+            .onSuccess { result ->
+                toast(
+                    getString(
+                        R.string.settings_import_backup_done,
+                        result.profilesImported,
+                        result.foldersImported,
+                    )
+                )
+            }
+            .onFailure { error ->
+                toast(error.message ?: getString(R.string.settings_import_failed))
+            }
+    }
+
+    private fun writeTo(uri: android.net.Uri, content: String, messageRes: Int) {
+        runCatching {
+            requireContext().contentResolver.openOutputStream(uri)?.use { stream ->
+                stream.write(content.toByteArray())
+            }
+        }.onSuccess { toast(getString(messageRes)) }
+            .onFailure { toast(getString(R.string.settings_export_failed)) }
+    }
+
+    private fun readFrom(uri: android.net.Uri): String? = runCatching {
+        requireContext().contentResolver.openInputStream(uri)?.use { stream ->
+            stream.readBytes().toString(Charsets.UTF_8)
+        }
+    }.onFailure { toast(getString(R.string.settings_import_failed)) }.getOrNull()
+
+    private fun toast(text: String) {
+        android.widget.Toast.makeText(requireContext(), text, android.widget.Toast.LENGTH_LONG).show()
+    }
+
     private var rootKey: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -110,6 +180,26 @@ class SettingsFragment : PreferenceFragmentCompat() {
                             false // do not enable until permission is granted
                         }
                     }
+            }
+
+            findPreference<Preference>("export_profiles")?.setOnPreferenceClickListener {
+                createProfilesFile.launch(backupManager.profilesFileName())
+                true
+            }
+
+            findPreference<Preference>("import_profiles")?.setOnPreferenceClickListener {
+                openProfilesFile.launch(arrayOf("application/json", "*/*"))
+                true
+            }
+
+            findPreference<Preference>("export_backup")?.setOnPreferenceClickListener {
+                createBackupFile.launch(backupManager.backupFileName())
+                true
+            }
+
+            findPreference<Preference>("import_backup")?.setOnPreferenceClickListener {
+                openBackupFile.launch(arrayOf("application/json", "*/*"))
+                true
             }
 
             if (BuildConfig.FLAVOR == "full") {

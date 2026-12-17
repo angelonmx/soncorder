@@ -125,4 +125,56 @@
     <string name="effect_value_ms">%1$s: %2$d ms</string>
     <string name="channels_mono">Mono</string>
     <string name="channels_stereo">Estéreo</string>
+
+    <string name="profile_editor_resolution_fixed">Fijo por el códec</string>
+    <string name="effect_toggle_desc">Efecto %1$s</string>
+    <string name="bit_depth_16">16 bits entero</string>
+    <string name="bit_depth_float">32 bits flotante</string>
+
+    <!-- Carpetas -->
+    <string name="folders_list_desc">Lista de carpetas</string>
+    <string name="folders_new">Nueva carpeta</string>
+    <string name="folders_name_hint">Nombre de la carpeta</string>
+    <string name="folder_options_desc">Opciones de la carpeta</string>
+    <string name="folder_options_desc_for">Opciones de la carpeta %1$s</string>
+    <string name="folder_action_create">Crear</string>
+    <string name="folder_action_open">Abrir</string>
+    <string name="folder_action_rename">Renombrar</string>
+    <string name="folder_action_delete">Eliminar</string>
+    <string name="folder_rename_title">Renombrar carpeta</string>
+    <string name="folder_delete_title">¿Eliminar la carpeta %1$s?</string>
+    <string name="folder_delete_message">La carpeta está vacía, así que no se borra ninguna grabación.</string>
+    <string name="folder_delete_message_with_recordings">La carpeta tiene %1$d grabaciones. Muévelas o bórralas antes de eliminar la carpeta.</string>
+    <string name="folder_delete_not_empty">La carpeta todavía tiene grabaciones</string>
+    <plurals name="folder_recordings_count">
+        <item quantity="one">%1$d grabación</item>
+        <item quantity="other">%1$d grabaciones</item>
+    </plurals>
+
+    <!-- Ajustes: perfiles y copia de seguridad -->
+    <string name="prefs_profiles_category">Perfiles</string>
+    <string name="prefs_export_profiles">Exportar perfiles</string>
+    <string name="prefs_export_profiles_summary">Guarda todos los perfiles en un archivo .scp</string>
+    <string name="prefs_import_profiles">Importar perfiles</string>
+    <string name="prefs_import_profiles_summary">Carga perfiles desde un archivo .scp</string>
+    <string name="prefs_backup_category">Copia de seguridad</string>
+    <string name="prefs_export_backup">Exportar copia de seguridad completa</string>
+    <string name="prefs_export_backup_summary">Ajustes, perfiles y nombres de carpetas en un archivo .scbk</string>
+    <string name="prefs_import_backup">Importar copia de seguridad completa</string>
+    <string name="prefs_import_backup_summary">Restaura ajustes, perfiles y carpetas desde un archivo .scbk</string>
+    <string name="settings_export_profiles_done">Perfiles exportados</string>
+    <string name="settings_export_backup_done">Copia de seguridad exportada</string>
+    <string name="settings_import_profiles_done">Perfiles importados: %1$d</string>
+    <string name="settings_import_backup_done">Copia restaurada: %1$d perfiles y %2$d carpetas</string>
+    <string name="settings_import_failed">No se pudo leer el archivo</string>
+    <string name="settings_export_failed">No se pudo escribir el archivo</string>
+
+    <!-- Acerca de -->
+    <string name="about_version_format">Versión %1$s (%2$d)</string>
+    <string name="about_credits_title">Créditos</string>
+    <string name="about_credits_text">SonCorder la hizo Ángel (angelonmx). Está construida sobre RecordingStudio, de Leonidius20, publicada bajo la licencia GNU GPL v3. El motor de audio, los perfiles, los efectos y las carpetas son de esta versión.</string>
+    <string name="about_author_link">Ángel en GitHub (angelonmx)</string>
+    <string name="about_original_link">Proyecto original: RecordingStudio de Leonidius20</string>
+    <string name="about_license_title">Licencia</string>
+    <string name="about_license_text">GNU General Public License, versión 3. Puedes usar, estudiar, modificar y redistribuir esta app siempre que la versión que distribuyas siga siendo libre y con el mismo código disponible.</string>
 </resources>

@@ -14,6 +14,10 @@ import javax.inject.Inject
 @AndroidEntryPoint
 class RecordingsListFragment : RecStudioFragment() {
 
+    companion object {
+        const val ARG_FOLDER = "folder"
+    }
+
     private var _binding: FragmentRecordingsListBinding? = null
 
     // This property is only valid between onCreateView and
@@ -36,6 +40,7 @@ class RecordingsListFragment : RecStudioFragment() {
         controller =
             controllerFactory.create(
                 instanceKeeper = instanceKeeper(),
+                folder = arguments?.getString(ARG_FOLDER)?.takeIf { it.isNotBlank() },
             )
 
         return root

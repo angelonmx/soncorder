@@ -525,15 +525,18 @@ class RecordingsListController @AssistedInject constructor(
     private val storeFactory: RecordingsListStoreFactory,
     @param:Dispatcher.Default private val defaultDispatcher: CoroutineDispatcher,
     @Assisted instanceKeeper: InstanceKeeper,
+    /** Carpeta a mostrar; null = todas las grabaciones. */
+    @Assisted private val folder: String?,
 ) {
     private val store = instanceKeeper.getStore {
-        storeFactory.create()
+        storeFactory.create(folder)
     }
 
     @AssistedFactory
     interface Factory {
         fun create(
             instanceKeeper: InstanceKeeper,
+            folder: String?,
         ): RecordingsListController
     }
 
