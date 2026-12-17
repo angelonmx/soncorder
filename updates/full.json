@@ -2,8 +2,8 @@
   "schema": 1,
   "applicationId": "com.angelonmx.soncorder",
   "edition": "full",
-  "versionName": "1.0.0",
-  "versionCode": 1000,
+  "versionName": "1.0.1",
+  "versionCode": 1001,
   "publishedAt": "2026-12-17T19:03:15Z",
   "minSdk": 21,
   "notes": {
@@ -12,21 +12,21 @@
   "apks": [
     {
       "abi": "arm64-v8a",
-      "url": "https://github.com/angelonmx/soncorder/releases/download/v1.0.0/soncorder-1.0.0-arm64-v8a.apk",
-      "sha256": "3d34ce0a274beabe3c4ef1e52f9727db7b3bafc1cf1b16615381e8a34e32a8ff",
-      "size": 9723280
+      "url": "https://github.com/angelonmx/soncorder/releases/download/v1.0.1/soncorder-1.0.1-arm64-v8a.apk",
+      "sha256": "b0c8da4f275fe85dc826b395a6f96229571a689a36fa2d15094acdfad0fe0dab",
+      "size": 9723340
     },
     {
       "abi": "armeabi-v7a",
-      "url": "https://github.com/angelonmx/soncorder/releases/download/v1.0.0/soncorder-1.0.0-armeabi-v7a.apk",
-      "sha256": "146be90e516008f588ef85e06e767eee6f18dc58d48eb74b5388d53f8215e021",
-      "size": 8314768
+      "url": "https://github.com/angelonmx/soncorder/releases/download/v1.0.1/soncorder-1.0.1-armeabi-v7a.apk",
+      "sha256": "5e3e66ff84c2e44d565a261d19cc7d23f3ec70f874ddb02e47224ae3a775fba3",
+      "size": 8314828
     },
     {
       "abi": "universal",
-      "url": "https://github.com/angelonmx/soncorder/releases/download/v1.0.0/soncorder-1.0.0-universal.apk",
-      "sha256": "d8b2b661e968aa166c1cfb973535a253331825e14e5f76ae832ccf86e3915deb",
-      "size": 21088281
+      "url": "https://github.com/angelonmx/soncorder/releases/download/v1.0.1/soncorder-1.0.1-universal.apk",
+      "sha256": "1f55dd28b69fdb530b14251c566a1b53129a74346f5d8a78e93d40e7d0f52fa1",
+      "size": 21088341
     }
   ]
 }
