@@ -7,13 +7,13 @@
 
     <fragment
         android:id="@+id/navigation_record"
-        android:name="io.github.leonidius20.recorder.ui.home.HomeFragment"
+        android:name="com.angelonmx.soncorder.ui.home.HomeFragment"
         android:label="@string/nav_title_record"
         tools:layout="@layout/fragment_home" />
 
     <fragment
         android:id="@+id/navigation_recordings_list"
-        android:name="io.github.leonidius20.recorder.ui.recordings_list.view.RecordingsListFragment"
+        android:name="com.angelonmx.soncorder.ui.recordings_list.view.RecordingsListFragment"
         android:label="@string/nav_title_recordings"
         tools:layout="@layout/fragment_recordings_list" >
         <action
@@ -26,7 +26,7 @@
 
     <fragment
         android:id="@+id/navigation_settings"
-        android:name="io.github.leonidius20.recorder.ui.settings.SettingsFragment"
+        android:name="com.angelonmx.soncorder.ui.settings.SettingsFragment"
         android:label="@string/nav_title_settings"
         tools:layout="@layout/fragment_preferences" >
         <action
@@ -36,7 +36,7 @@
 
     <dialog
         android:id="@+id/renameDialogFragment"
-        android:name="io.github.leonidius20.recorder.ui.recordings_list.view.RenameDialogFragment"
+        android:name="com.angelonmx.soncorder.ui.recordings_list.view.RenameDialogFragment"
         android:label="RenameDialogFragment" >
         <argument
             android:name="fileToRename"
@@ -52,7 +52,7 @@
     <!--todo open dialog using nav library instead of manually  -->
     <dialog
         android:id="@+id/navigation_plugins_list"
-        android:name="io.github.leonidius20.recorder.ui.editing.plugins_list.view.PluginsListFragment"
+        android:name="com.angelonmx.soncorder.ui.editing.plugins_list.view.PluginsListFragment"
         android:label="PluginsListFragment"
         tools:layout="@layout/fragment_plugins_list" >
 
@@ -60,7 +60,7 @@
 
     <fragment
         android:id="@+id/nav_plugin_details"
-        android:name="io.github.leonidius20.recorder.ui.editing.plugin.view.PluginDetailsFragment">
+        android:name="com.angelonmx.soncorder.ui.editing.plugin.view.PluginDetailsFragment">
 
         <argument
             android:name="fileUri"

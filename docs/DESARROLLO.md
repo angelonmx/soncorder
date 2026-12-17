@@ -14,7 +14,7 @@ Hecho:
 - Compila: `:app:assembleFullDebug`, APK en `app/build/outputs/apk/full/debug/`.
 
 Pendiente, en orden:
-1. Renombrar el paquete del código `io.github.leonidius20.recorder` a
+1. Renombrar el paquete del código `com.angelonmx.soncorder` a
    `com.angelonmx.soncorder` (namespace en los 11 módulos + 537 archivos).
 2. Navegación con secciones: Grabación, Carpetas, Perfiles, Ajustes, Acerca de.
 3. Carpetas: subcarpetas de `Recordings/SonCorder/` en MediaStore; diálogo al

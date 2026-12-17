@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "io.github.leonidius20.recorder.audio_config.data"
+    namespace = "com.angelonmx.soncorder.audio_config.data"
     compileSdk {
         version = release(34)
     }

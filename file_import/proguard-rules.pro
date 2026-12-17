@@ -20,4 +20,4 @@
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
 
--dontwarn io.github.leonidius20.recorder.data.import_file.NativeBridge
+-dontwarn com.angelonmx.soncorder.data.import_file.NativeBridge

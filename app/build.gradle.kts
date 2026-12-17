@@ -18,7 +18,7 @@ fun brand(key: String, fallback: String): String =
     (branding.getProperty(key) ?: fallback).trim()
 
 android {
-    namespace = "io.github.leonidius20.recorder"
+    namespace = "com.angelonmx.soncorder"
     compileSdk = 37
 
     defaultConfig {

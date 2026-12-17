@@ -3,7 +3,7 @@ plugins {
 }
 
 android {
-    namespace = "io.github.leonidius20.file_import"
+    namespace = "com.angelonmx.soncorder.file_import"
     compileSdk = 34
 
     defaultConfig {

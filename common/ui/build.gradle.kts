@@ -3,7 +3,7 @@ plugins {
 }
 
 android {
-    namespace = "io.github.leonidius20.recorder.common.ui"
+    namespace = "com.angelonmx.soncorder.common.ui"
     compileSdk {
         version = release(34)
     }
