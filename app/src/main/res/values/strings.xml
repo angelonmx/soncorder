@@ -319,4 +319,24 @@
     <string name="exo_controls_time_placeholder">%1$s / %2$s</string>
     <string name="exo_track_unknown_name">Desconocida</string>
     <string name="exo_item_list">%1$s, %2$s</string>
+
+    <!-- Actualizaciones -->
+    <string name="nav_title_updates">Actualizaciones</string>
+    <string name="updates_current_version">Tienes la versión %1$s (código %2$d).</string>
+    <string name="updates_check_now">Buscar actualizaciones</string>
+    <string name="updates_checking">Buscando actualizaciones…</string>
+    <string name="updates_up_to_date">Ya tienes la versión más reciente.</string>
+    <string name="updates_available">Hay una versión nueva: %1$s (código %2$d).</string>
+    <string name="updates_download">Descargar e instalar</string>
+    <string name="updates_download_description">Descargar e instalar la versión %1$s</string>
+    <string name="updates_downloading">Descargando la actualización…</string>
+    <string name="updates_downloaded">Descarga lista. Ábrela para instalar la versión %1$s.</string>
+    <string name="updates_install_failed">No se pudo abrir el instalador. Revisa que la app pueda instalar aplicaciones desconocidas.</string>
+    <string name="updates_error_generic">No se pudo completar la actualización.</string>
+    <string name="prefs_updates_category">Actualizaciones</string>
+    <string name="prefs_check_updates_on_start">Buscar actualizaciones al abrir la app</string>
+    <string name="prefs_check_updates_on_start_summary">Consulta una vez al día si hay una versión nueva</string>
+
+    <string name="updates_start_available">Hay una versión nueva de SonCorder: %1$s.</string>
+    <string name="updates_start_action">Ver</string>
 </resources>

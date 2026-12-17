@@ -21,12 +21,21 @@ import androidx.navigation.ui.setupWithNavController
 import androidx.preference.PreferenceManager
 import dagger.hilt.android.AndroidEntryPoint
 import com.angelonmx.soncorder.common.ui.doOnApplyWindowInsets
+import com.angelonmx.soncorder.updates.UpdateChecker
+import com.angelonmx.soncorder.updates.UpdatePrefs
+import com.google.android.material.snackbar.Snackbar
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
+import javax.inject.Inject
 import com.angelonmx.soncorder.databinding.ActivityMainBinding
 
 @AndroidEntryPoint
 class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
+
+    @Inject
+    lateinit var updatePrefs: UpdatePrefs
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge(
@@ -59,6 +68,7 @@ class MainActivity : AppCompatActivity() {
                 R.id.navigation_profiles,
                 R.id.navigation_settings,
                 R.id.navigation_about,
+                R.id.navigation_updates,
             ),
             binding.drawerLayout,
         )
@@ -67,6 +77,40 @@ class MainActivity : AppCompatActivity() {
         setupNavigation(navController, appBarConfiguration)
 
         PreferenceManager.setDefaultValues(this, R.xml.preferences, false)
+
+        checkUpdatesOnStart(navController)
+    }
+
+    /**
+     * Si el usuario dejo activada la casilla de Ajustes, se busca una version
+     * nueva al abrir la app, como mucho una vez al dia. Si hay, se avisa con un
+     * boton para ir a la pantalla de actualizaciones; nunca se instala nada
+     * sin que el usuario lo pida.
+     */
+    private fun checkUpdatesOnStart(navController: NavController) {
+        if (!updatePrefs.checkOnStart) return
+
+        val dayInMillis = 24L * 60 * 60 * 1000
+        val now = System.currentTimeMillis()
+        if (now - updatePrefs.lastCheckAt < dayInMillis) return
+
+        lifecycleScope.launch {
+            when (val result = UpdateChecker.check(applicationContext)) {
+                is UpdateChecker.Result.Available -> {
+                    updatePrefs.lastCheckAt = now
+                    Snackbar.make(
+                        binding.root,
+                        getString(R.string.updates_start_available, result.info.versionName),
+                        Snackbar.LENGTH_LONG,
+                    ).setAction(R.string.updates_start_action) {
+                        navController.navigate(R.id.navigation_updates)
+                    }.show()
+                }
+
+                is UpdateChecker.Result.UpToDate -> updatePrefs.lastCheckAt = now
+                is UpdateChecker.Result.Failed -> Unit
+            }
+        }
     }
 
     /**

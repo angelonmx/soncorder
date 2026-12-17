@@ -60,6 +60,14 @@ android {
         // Nombre visible y formatos propios, definidos en branding.properties
         resValue("string", "app_name", brand("appName", "SonCorder"))
         resValue("string", "app_name_short", brand("appNameShort", "SonCorder"))
+        // Manifiesto de actualizaciones publicado en el repositorio
+        buildConfigField(
+            "String",
+            "UPDATE_MANIFEST_URL",
+            "\"https://raw.githubusercontent.com/angelonmx/soncorder/main/updates/full.json\"",
+        )
+        buildConfigField("String", "UPDATE_EDITION", "\"full\"")
+
         buildConfigField("String", "BRAND_FILE_PREFIX", "\"${brand("filePrefix", "SC")}\"")
         buildConfigField("String", "BRAND_BACKUP_EXTENSION", "\"${brand("backupExtension", "scbk")}\"")
         buildConfigField("String", "BRAND_PROFILE_EXTENSION", "\"${brand("profileExtension", "scp")}\"")

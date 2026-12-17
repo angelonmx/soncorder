@@ -117,4 +117,13 @@
 
     </PreferenceCategory>
 
+
+    <PreferenceCategory app:title="@string/prefs_updates_category">
+        <SwitchPreferenceCompat
+            app:defaultValue="true"
+            app:key="check_updates_on_start"
+            app:summary="@string/prefs_check_updates_on_start_summary"
+            app:title="@string/prefs_check_updates_on_start" />
+    </PreferenceCategory>
+
 </androidx.preference.PreferenceScreen>

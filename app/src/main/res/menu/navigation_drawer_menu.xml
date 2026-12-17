@@ -24,6 +24,11 @@
             android:title="@string/nav_title_settings" />
 
         <item
+            android:id="@+id/navigation_updates"
+            android:icon="@drawable/ic_refresh"
+            android:title="@string/nav_title_updates" />
+
+        <item
             android:id="@+id/navigation_about"
             android:icon="@drawable/ic_info"
             android:title="@string/nav_title_about" />

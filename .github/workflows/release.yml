@@ -104,6 +104,55 @@ jobs:
       - name: Mostrar sumas de verificacion
         run: sha256sum release-assets/*
 
+      # Escribe el manifiesto que consulta el buscador de actualizaciones de la
+      # app: updates/full.json con la version y el sha256 de cada APK.
+      - name: Generar manifiesto de actualizaciones
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib, json, os, pathlib
+
+          version_name = os.environ['VERSION_NAME']
+          version_code = int(os.environ['VERSION_CODE'])
+          tag = os.environ['TAG']
+          base = f"https://github.com/{os.environ['REPO']}/releases/download/{tag}"
+          apks = []
+          for abi in ('arm64-v8a', 'armeabi-v7a', 'universal'):
+              name = f"soncorder-{version_name}-{abi}.apk"
+              path = pathlib.Path('release-assets') / name
+              digest = hashlib.sha256(path.read_bytes()).hexdigest()
+              apks.append({
+                  'abi': abi,
+                  'url': f"{base}/{name}",
+                  'sha256': digest,
+                  'size': path.stat().st_size,
+              })
+          manifest = {
+              'schema': 1,
+              'applicationId': 'com.angelonmx.soncorder',
+              'edition': 'full',
+              'versionName': version_name,
+              'versionCode': version_code,
+              'publishedAt': os.environ['PUBLISHED_AT'],
+              'minSdk': 21,
+              'notes': {'es': []},
+              'apks': apks,
+          }
+          out = pathlib.Path('updates/full.json')
+          out.parent.mkdir(parents=True, exist_ok=True)
+          out.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+          print(out.read_text(encoding='utf-8'))
+          PY
+        env:
+          VERSION_NAME: ${{ steps.version.outputs.name }}
+          VERSION_CODE: ${{ steps.version.outputs.code }}
+          TAG: ${{ github.ref_name }}
+          REPO: ${{ github.repository }}
+          PUBLISHED_AT: ${{ github.event.repository.updated_at }}
+
+      - name: Guardar el manifiesto junto a los APK
+        run: cp updates/full.json release-assets/full.json
+
       - name: Guardar los APK del run
         uses: actions/upload-artifact@v4
         with:

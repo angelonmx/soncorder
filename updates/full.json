@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "applicationId": "com.angelonmx.soncorder",
+  "edition": "full",
+  "versionName": "1.0",
+  "versionCode": 1000,
+  "publishedAt": "",
+  "minSdk": 21,
+  "notes": {
+    "es": []
+  },
+  "apks": []
+}
