@@ -27,6 +27,11 @@
         android:label="@string/nav_title_updates" />
 
     <fragment
+        android:id="@+id/navigation_permissions"
+        android:name="com.angelonmx.soncorder.ui.permissions.PermissionsFragment"
+        android:label="@string/nav_title_permissions" />
+
+    <fragment
         android:id="@+id/navigation_about"
         android:name="com.angelonmx.soncorder.ui.about.AboutFragment"
         android:label="@string/nav_title_about" />

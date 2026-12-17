@@ -14,5 +14,6 @@ interface RecordingNotificationsManager {
     fun updateNotification(
         state: RecordingState,
         supportsPausing: Boolean,
+        elapsedMs: Long? = null,
     )
 }

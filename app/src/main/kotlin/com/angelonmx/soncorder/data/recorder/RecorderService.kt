@@ -67,8 +67,22 @@ class RecorderService : LifecycleService() {
 
         // update to add pause btn if supported
         notificationsManager.updateNotification(
-            recordAudioUseCase.state.value, supportsPausing
+            recordAudioUseCase.state.value, supportsPausing, recordAudioUseCase.timer.value
         )
+
+        // la duracion en la notificacion, segundo a segundo
+        lifecycleScope.launch {
+            var lastSecond = -1L
+            recordAudioUseCase.timer.collect { millis ->
+                val second = millis / 1000
+                if (second != lastSecond) {
+                    lastSecond = second
+                    notificationsManager.updateNotification(
+                        recordAudioUseCase.state.value, supportsPausing, millis,
+                    )
+                }
+            }
+        }
 
         return START_NOT_STICKY
     }

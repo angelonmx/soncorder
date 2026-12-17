@@ -357,6 +357,21 @@
     <string name="effect_speed_ms">Velocidad</string>
     <string name="effect_hold_ms">Silencio antes de cortar</string>
 
+    <string name="notif_elapsed">Grabando: %1$s</string>
+    <string name="nav_title_permissions">Permisos</string>
+    <string name="permissions_intro">Estos son los permisos que SonCorder necesita. Toca cada uno para verlo o cambiarlo en los ajustes del teléfono.</string>
+    <string name="permission_microphone">Micrófono</string>
+    <string name="permission_notifications">Notificaciones</string>
+    <string name="permission_battery">Optimización de batería</string>
+    <string name="permission_install">Instalar aplicaciones desconocidas</string>
+    <string name="permission_state_granted">Concedido</string>
+    <string name="permission_state_denied">Denegado</string>
+    <string name="permission_state_not_applicable">No aplica en este Android</string>
+    <string name="permission_action_grant">Permitir</string>
+    <string name="permission_action_open">Abrir ajustes</string>
+    <string name="permission_action_open_settings">Abrir ajustes del sistema</string>
+    <string name="prefs_permissions_title">Permisos</string>
+    <string name="prefs_permissions_summary">Micrófono, notificaciones, batería e instalar actualizaciones</string>
     <string name="profile_editor_format_missing">Este teléfono ya no ofrece ese formato. El perfil no se cambia; elige otro formato si quieres grabarlo aquí.</string>
     <string name="profile_editor_input_device">Dispositivo de entrada</string>
     <string name="profile_editor_input_device_desc">Elige qué micrófono usar en este perfil</string>

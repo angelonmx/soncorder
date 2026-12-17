@@ -202,6 +202,12 @@ class SettingsFragment : PreferenceFragmentCompat() {
                 true
             }
 
+            findPreference<Preference>("permissions_screen")?.setOnPreferenceClickListener {
+                androidx.navigation.fragment.NavHostFragment.findNavController(this@SettingsFragment)
+                    .navigate(R.id.navigation_permissions)
+                true
+            }
+
             findPreference<Preference>("import_audio_file")?.setOnPreferenceClickListener {
                 importHandler.launchImport()
                 true

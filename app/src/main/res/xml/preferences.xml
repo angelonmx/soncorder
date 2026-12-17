@@ -70,6 +70,17 @@
     </PreferenceCategory>
 
     <PreferenceCategory
+        app:key="permissions_category"
+        app:title="@string/prefs_permissions_title">
+
+        <Preference
+            app:key="permissions_screen"
+            app:title="@string/prefs_permissions_title"
+            app:summary="@string/prefs_permissions_summary" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory
         app:key="backup_category"
         app:title="@string/prefs_backup_category">
 
