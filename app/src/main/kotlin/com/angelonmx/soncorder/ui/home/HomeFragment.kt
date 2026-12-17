@@ -10,6 +10,10 @@ import dagger.hilt.android.AndroidEntryPoint
 import com.angelonmx.soncorder.databinding.FragmentHomeBinding
 import com.angelonmx.soncorder.ui.common.RecStudioFragment
 import com.angelonmx.soncorder.ui.home.controller.HomeController
+import com.angelonmx.soncorder.folders.FoldersRepository
+import com.angelonmx.soncorder.profiles.domain.ApplyProfileUseCase
+import com.angelonmx.soncorder.profiles.domain.ProfileRepository
+import com.angelonmx.soncorder.recording.RecordingSetup
 import com.angelonmx.soncorder.ui.home.view_impl.HomeViewImpl
 import javax.inject.Inject
 
@@ -30,6 +34,18 @@ class HomeFragment : RecStudioFragment() {
     @Inject
     lateinit var controllerFactory: HomeController.Factory
 
+    @Inject
+    lateinit var profiles: ProfileRepository
+
+    @Inject
+    lateinit var folders: FoldersRepository
+
+    @Inject
+    lateinit var applyProfile: ApplyProfileUseCase
+
+    @Inject
+    lateinit var recordingSetup: RecordingSetup
+
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
@@ -48,9 +64,18 @@ class HomeFragment : RecStudioFragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        controller.onViewCreated(HomeViewImpl(
-            binding, this, permissionManager
-        ), viewLifecycleOwner.essentyLifecycle())
+        controller.onViewCreated(
+            HomeViewImpl(
+                binding = binding,
+                fragment = this,
+                permissionManager = permissionManager,
+                profiles = profiles,
+                folders = folders,
+                applyProfile = applyProfile,
+                setup = recordingSetup,
+            ),
+            viewLifecycleOwner.essentyLifecycle()
+        )
     }
 
     override fun onDestroyView() {

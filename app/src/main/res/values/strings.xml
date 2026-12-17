@@ -53,4 +53,23 @@
 
     <string name="file_delete_failure">No se pudieron eliminar los archivos</string>
     <string name="recordings_list_action_edit">Editar grabación</string>
+
+    <!-- Dialogo de inicio de grabacion -->
+    <string name="start_dialog_title">Nueva grabación</string>
+    <string name="start_dialog_name_hint">Nombre de la grabación (opcional)</string>
+    <string name="start_dialog_folder_hint">Carpeta</string>
+    <string name="start_dialog_folder_desc">Elegir carpeta</string>
+    <string name="start_dialog_profile_hint">Perfil</string>
+    <string name="start_dialog_profile_desc">Elegir perfil</string>
+    <string name="start_dialog_folder_root">Sin carpeta (raíz)</string>
+    <string name="start_dialog_folder_selected">Carpeta: %1$s</string>
+    <string name="start_dialog_profile_selected">Perfil: %1$s</string>
+    <string name="start_dialog_start">Grabar</string>
+    <string name="start_dialog_cancel">Cancelar</string>
+    <string name="start_dialog_sample_rate">%1$d kHz</string>
+    <string name="start_dialog_source_default">micrófono predeterminado</string>
+    <string name="start_dialog_no_effects">sin efectos</string>
+    <string name="start_dialog_effects">efectos: %1$s</string>
+    <string name="effect_equalizer">ecualizador</string>
+    <string name="effect_limiter">limitador</string>
 </resources>

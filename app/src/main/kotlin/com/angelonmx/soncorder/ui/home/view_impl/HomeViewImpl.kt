@@ -17,6 +17,11 @@ import com.angelonmx.soncorder.audio_config.ui.AudioSettingsBottomSheet
 import com.angelonmx.soncorder.data.recorder.RecorderService
 import com.angelonmx.soncorder.databinding.FragmentHomeBinding
 import com.angelonmx.soncorder.ui.home.RecPauseBtnState
+import com.angelonmx.soncorder.folders.FoldersRepository
+import com.angelonmx.soncorder.profiles.domain.ApplyProfileUseCase
+import com.angelonmx.soncorder.profiles.domain.ProfileRepository
+import com.angelonmx.soncorder.recording.RecordingSetup
+import com.angelonmx.soncorder.ui.start.StartRecordingDialogFragment
 import com.angelonmx.soncorder.ui.home.RecPermissionManager
 import com.angelonmx.soncorder.ui.home.store.HomeStore.Intent
 import com.angelonmx.soncorder.ui.home.store.HomeStore.Label
@@ -28,6 +33,10 @@ class HomeViewImpl(
     private val binding: FragmentHomeBinding,
     private val fragment: Fragment,
     private val permissionManager: RecPermissionManager,
+    private val profiles: ProfileRepository,
+    private val folders: FoldersRepository,
+    private val applyProfile: ApplyProfileUseCase,
+    private val setup: RecordingSetup,
 ) : BaseMviView<Model, Intent>(), HomeView {
 
     private val context get() = binding.root.context
@@ -125,10 +134,7 @@ class HomeViewImpl(
             }
 
             is Label.LaunchRecordingService -> {
-                ContextCompat.startForegroundService(
-                    context,
-                    android.content.Intent(context, RecorderService::class.java)
-                )
+                showStartDialog()
             }
 
             is Label.Error -> {
@@ -136,6 +142,34 @@ class HomeViewImpl(
                 Toast.makeText(context, "Error", Toast.LENGTH_SHORT).show()
             }
         }
+    }
+
+    /**
+     * Pregunta nombre, carpeta y perfil antes de grabar. Al confirmar aplica
+     * el perfil, deja listo el destino del archivo y arranca el servicio.
+     */
+    private fun showStartDialog() {
+        val dialog = StartRecordingDialogFragment()
+        dialog.onConfirm = confirm@{ choice ->
+            val error = applyProfile.apply(choice.profile)
+            if (error != null) {
+                Toast.makeText(context, error, Toast.LENGTH_LONG).show()
+                return@confirm
+            }
+
+            setup.update(
+                name = choice.name,
+                folder = choice.folder,
+                profileId = choice.profile.id,
+                effects = choice.profile.effects,
+            )
+
+            ContextCompat.startForegroundService(
+                context,
+                android.content.Intent(context, RecorderService::class.java)
+            )
+        }
+        dialog.show(fragment.childFragmentManager, "start_recording_dialog")
     }
 
     override fun handleTimerTick(text: String) {
