@@ -102,6 +102,14 @@ class RecordAudioUseCaseTest {
 
                     }
 
+                    override fun writeFrom(source: java.io.File) {
+
+                    }
+
+                    override fun switchToWav() {
+
+                    }
+
                 }
             },
             recorderFactory = object : AudioRecorderFactory {

@@ -4,7 +4,7 @@ import android.content.Context
 import dagger.hilt.android.qualifiers.ApplicationContext
 import com.angelonmx.soncorder.audio.encode.AudioFormatEncoder
 import com.angelonmx.soncorder.audio.effects.EffectChain
-import com.angelonmx.soncorder.data.recorder.EncodingAudioRecorder
+import com.angelonmx.soncorder.data.recorder.StreamingAudioRecorder
 import com.angelonmx.soncorder.entities.audio_settings.ContainerId
 import com.angelonmx.soncorder.audio_config.domain.api.AudioConfigReadRepository
 import com.angelonmx.soncorder.audio_config.domain.impl.PcmBitDepthOption
@@ -46,8 +46,8 @@ class AudioRecorderFactoryImpl @Inject constructor(
         // MP3, M4A y OGG los codifica la app despues de grabar en PCM, asi que
         // grabar nunca depende de si el MediaRecorder del telefono los acepta.
         if (formatEncoder.handles(fileFormat.id)) {
-            val bitrate = (resolution as? Resolution.Bitrate)?.value?.toInt()
-            return EncodingAudioRecorder(
+            val bitrate = (resolution as? Resolution.Bitrate)?.value?.toInt() ?: 192
+            return StreamingAudioRecorder(
                 cacheDir = context.cacheDir,
                 outputFile = file,
                 container = fileFormat.id,
@@ -55,10 +55,9 @@ class AudioRecorderFactoryImpl @Inject constructor(
                 audioSource = settingsState.audioSource,
                 sampleRate = settingsState.sampleRate,
                 channels = settingsState.numOfChannels,
-                bitDepth = PcmBitDepthOption.PCM_16BIT_INT,
-                scope = scope,
+                coroutineScope = scope,
+                cpuDispatcher = kotlinx.coroutines.Dispatchers.Default,
                 effectChain = effects,
-                encoder = formatEncoder,
             )
         }
 
