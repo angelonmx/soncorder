@@ -7,13 +7,23 @@
         android:title="@string/nav_title_record" />
 
     <item
-        android:id="@+id/navigation_recordings_list"
-        android:icon="@drawable/ic_recordings_tab"
-        android:title="@string/nav_title_recordings" />
+        android:id="@+id/navigation_folders"
+        android:icon="@drawable/ic_folder"
+        android:title="@string/nav_title_folders" />
+
+    <item
+        android:id="@+id/navigation_profiles"
+        android:icon="@drawable/ic_profile"
+        android:title="@string/nav_title_profiles" />
 
     <item
         android:id="@+id/navigation_settings"
         android:icon="@drawable/ic_settings"
         android:title="@string/nav_title_settings" />
+
+    <item
+        android:id="@+id/navigation_about"
+        android:icon="@drawable/ic_info"
+        android:title="@string/nav_title_about" />
 
 </menu>

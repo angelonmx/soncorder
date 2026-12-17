@@ -72,4 +72,57 @@
     <string name="start_dialog_effects">efectos: %1$s</string>
     <string name="effect_equalizer">ecualizador</string>
     <string name="effect_limiter">limitador</string>
+
+    <!-- Secciones -->
+    <string name="nav_title_folders">Carpetas</string>
+    <string name="nav_title_profiles">Perfiles</string>
+    <string name="nav_title_about">Acerca de</string>
+
+    <!-- Perfiles -->
+    <string name="profiles_list_desc">Lista de perfiles de grabación</string>
+    <string name="profiles_new">Nuevo perfil</string>
+    <string name="profiles_empty">Todavía no hay perfiles</string>
+    <string name="profile_options_desc">Opciones del perfil</string>
+    <string name="profile_options_desc_for">Opciones del perfil %1$s</string>
+    <string name="profile_action_duplicate">Duplicar</string>
+    <string name="profile_action_copy_clipboard">Copiar al portapapeles</string>
+    <string name="profile_action_edit">Editar</string>
+    <string name="profile_action_delete">Eliminar</string>
+    <string name="profile_action_share">Compartir</string>
+    <string name="profile_action_cancel">Cancelar</string>
+    <string name="profile_duplicated">Perfil duplicado: %1$s</string>
+    <string name="profile_duplicate_failed">No se pudo duplicar el perfil</string>
+    <string name="profile_copied">Perfil copiado: %1$s</string>
+    <string name="profile_delete_title">¿Eliminar el perfil %1$s?</string>
+    <string name="profile_delete_message">Esta acción no se puede deshacer.</string>
+    <string name="profile_share_title">Compartir perfil</string>
+    <string name="profile_editor_name">Nombre del perfil</string>
+    <string name="profile_editor_format">Formato</string>
+    <string name="profile_editor_format_desc">Elegir formato de archivo</string>
+    <string name="profile_editor_codec">Códec</string>
+    <string name="profile_editor_codec_desc">Elegir códec</string>
+    <string name="profile_editor_sample_rate">Frecuencia de muestreo</string>
+    <string name="profile_editor_sample_rate_desc">Elegir frecuencia de muestreo</string>
+    <string name="profile_editor_resolution">Calidad</string>
+    <string name="profile_editor_resolution_desc">Elegir bitrate o profundidad de bits</string>
+    <string name="profile_editor_channels">Canales</string>
+    <string name="profile_editor_channels_desc">Elegir canales</string>
+    <string name="profile_editor_source">Fuente del micrófono</string>
+    <string name="profile_editor_source_desc">Elegir fuente del micrófono</string>
+    <string name="profile_editor_effects_title">Efectos del perfil</string>
+    <string name="profile_editor_save">Guardar</string>
+    <string name="profile_editor_cancel">Cancelar</string>
+    <string name="profile_editor_title_new">Perfil nuevo</string>
+    <string name="profile_editor_title_edit">Editar perfil</string>
+    <string name="profile_editor_name_required">Escribe un nombre para el perfil</string>
+    <string name="profile_editor_saved">Perfil guardado</string>
+    <string name="effect_band_desc">Banda %1$s</string>
+    <string name="effect_band_value">%1$s: %2$s dB</string>
+    <string name="effect_preamp_desc">Preamplificación</string>
+    <string name="effect_threshold_desc">Umbral del limitador</string>
+    <string name="effect_release_desc">Liberación del limitador</string>
+    <string name="effect_value_db">%1$s: %2$d dB</string>
+    <string name="effect_value_ms">%1$s: %2$d ms</string>
+    <string name="channels_mono">Mono</string>
+    <string name="channels_stereo">Estéreo</string>
 </resources>

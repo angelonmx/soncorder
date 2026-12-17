@@ -12,6 +12,26 @@
         tools:layout="@layout/fragment_home" />
 
     <fragment
+        android:id="@+id/navigation_folders"
+        android:name="com.angelonmx.soncorder.ui.folders.FoldersFragment"
+        android:label="@string/nav_title_folders" />
+
+    <fragment
+        android:id="@+id/navigation_profiles"
+        android:name="com.angelonmx.soncorder.ui.profiles.ProfilesFragment"
+        android:label="@string/nav_title_profiles" />
+
+    <fragment
+        android:id="@+id/navigation_about"
+        android:name="com.angelonmx.soncorder.ui.about.AboutFragment"
+        android:label="@string/nav_title_about" />
+
+    <fragment
+        android:id="@+id/profile_editor"
+        android:name="com.angelonmx.soncorder.ui.profiles.ProfileEditorFragment"
+        android:label="@string/profile_editor_title_edit" />
+
+    <fragment
         android:id="@+id/navigation_recordings_list"
         android:name="com.angelonmx.soncorder.ui.recordings_list.view.RecordingsListFragment"
         android:label="@string/nav_title_recordings"
