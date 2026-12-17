@@ -3,7 +3,11 @@ package com.angelonmx.soncorder
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
+// SDK fijo: Robolectric no soporta el SDK 37 con el que compila la app, y sin
+// esto la prueba falla en integracion continua por el entorno, no por el codigo.
+@Config(sdk = [33])
 @RunWith(RobolectricTestRunner::class)
 class RecordingScreenTest {
 
