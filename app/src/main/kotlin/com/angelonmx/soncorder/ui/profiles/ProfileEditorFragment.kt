@@ -13,6 +13,7 @@ import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import com.angelonmx.soncorder.R
 import com.angelonmx.soncorder.audio.effects.EffectSettings
+import com.angelonmx.soncorder.audio.encode.AudioFormatEncoder
 import com.angelonmx.soncorder.audio_config.domain.impl.DeviceAudioCapabilities
 import com.angelonmx.soncorder.audio_config.domain.impl.PcmBitDepthOption
 import com.angelonmx.soncorder.audio_config.domain.impl.availableCodecs
@@ -43,6 +44,9 @@ class ProfileEditorFragment : Fragment() {
 
     @Inject
     lateinit var capabilities: DeviceAudioCapabilities
+
+    @Inject
+    lateinit var formatEncoder: AudioFormatEncoder
 
     private var _binding: FragmentProfileEditorBinding? = null
     private val binding get() = _binding!!
@@ -150,6 +154,9 @@ class ProfileEditorFragment : Fragment() {
         // el contenedor elegido se guarda en el perfil: antes se conservaba el
         // anterior y por eso salian combinaciones imposibles como WAV con Opus
         current = current!!.copy(containerId = container.id.name)
+
+        // si el telefono no puede con este formato, se dice aqui y con el motivo
+        binding.profileFormatLayout.error = formatEncoder.unavailableReason(container.id)
         codecs = container.availableCodecs(capabilities)
         binding.profileCodecInput.setAdapter(dropdown(codecs.map { it.displayName }))
 
