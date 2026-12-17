@@ -69,15 +69,26 @@ class FoldersFragment : Fragment() {
                     recordingsRepository.recordings.collect { list ->
                         recordings = list
                         folders.remember(list.map { it.folder }.filter { it.isNotBlank() })
-                        adapter.submit(folders.folders.value)
+                        adapter.submit(buildEntries())
                     }
                 }
                 launch {
-                    folders.folders.collect { adapter.submit(it) }
+                    folders.folders.collect { adapter.submit(buildEntries()) }
                 }
             }
         }
     }
+
+    /** La raiz siempre aparece, aunque este vacia. */
+    private fun buildEntries(): List<String> =
+        listOf(ROOT_FOLDER) + folders.folders.value
+
+    private fun labelFor(folder: String): String =
+        if (folder == ROOT_FOLDER) getString(R.string.start_dialog_folder_root) else folder
+
+    private fun countFor(folder: String): Int =
+        if (folder == ROOT_FOLDER) recordings.count { it.folder.isBlank() }
+        else recordings.count { it.folder == folder }
 
     private fun askNewFolder() {
         val input = TextInputEditText(requireContext()).apply {
@@ -150,7 +161,10 @@ class FoldersFragment : Fragment() {
     private fun open(folder: String) {
         findNavController().navigate(
             R.id.folder_recordings,
-            Bundle().apply { putString(RecordingsListFragment.ARG_FOLDER, folder) },
+            Bundle().apply {
+                // "" = raiz (grabaciones sin carpeta); nunca null, que significa todas
+                putString(RecordingsListFragment.ARG_FOLDER, if (folder == ROOT_FOLDER) "" else folder)
+            },
         )
     }
 
@@ -177,32 +191,43 @@ class FoldersFragment : Fragment() {
             RecyclerView.ViewHolder(itemBinding.root) {
 
             fun bind(folder: String) {
-                val count = recordings.count { it.folder == folder }
+                val isRoot = folder == ROOT_FOLDER
+                val label = labelFor(folder)
+                val count = countFor(folder)
                 val summary = resources.getQuantityString(
                     R.plurals.folder_recordings_count, count, count,
                 )
 
-                itemBinding.folderName.text = folder
+                itemBinding.folderName.text = label
                 itemBinding.folderSummary.text = summary
-                itemBinding.folderRow.contentDescription = "$folder. $summary"
+                itemBinding.folderRow.contentDescription = "$label. $summary"
                 itemBinding.folderRow.setOnClickListener { open(folder) }
 
                 itemBinding.folderOptions.contentDescription =
-                    getString(R.string.folder_options_desc_for, folder)
+                    getString(R.string.folder_options_desc_for, label)
                 itemBinding.folderOptions.setOnClickListener {
-                    val actions = arrayOf(
-                        getString(R.string.folder_action_open),
-                        getString(R.string.folder_action_rename),
-                        getString(R.string.folder_action_delete),
-                        getString(R.string.profile_action_cancel),
-                    )
+                    // la raiz solo se abre
+                    val actions = if (isRoot) {
+                        arrayOf(
+                            getString(R.string.folder_action_open),
+                            getString(R.string.profile_action_cancel),
+                        )
+                    } else {
+                        arrayOf(
+                            getString(R.string.folder_action_open),
+                            getString(R.string.folder_action_rename),
+                            getString(R.string.folder_action_delete),
+                            getString(R.string.profile_action_cancel),
+                        )
+                    }
+
                     MaterialAlertDialogBuilder(requireContext())
-                        .setTitle(folder)
+                        .setTitle(label)
                         .setItems(actions) { _, index ->
-                            when (index) {
-                                0 -> open(folder)
-                                1 -> askRename(folder)
-                                2 -> confirmDelete(folder)
+                            when (actions[index]) {
+                                getString(R.string.folder_action_open) -> open(folder)
+                                getString(R.string.folder_action_rename) -> askRename(folder)
+                                getString(R.string.folder_action_delete) -> confirmDelete(folder)
                             }
                         }
                         .show()
@@ -214,5 +239,10 @@ class FoldersFragment : Fragment() {
     override fun onDestroyView() {
         _binding = null
         super.onDestroyView()
+    }
+
+    private companion object {
+        /** Marca interna para la entrada de la raiz. */
+        const val ROOT_FOLDER = "\u0000root"
     }
 }

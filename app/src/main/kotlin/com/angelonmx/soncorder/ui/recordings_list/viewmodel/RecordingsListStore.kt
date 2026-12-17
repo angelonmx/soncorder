@@ -236,9 +236,12 @@ class RecordingsListStoreFactory @Inject constructor(
                 is Action.SubscribeToRecordingsList -> {
                     scope.launch {
                         repository.recordings.collect { allRecordings ->
-                            // Si hay carpeta seleccionada solo se muestran sus grabaciones
+                            // Si hay carpeta seleccionada solo se muestran sus grabaciones.
+                            // La cadena vacia significa la raiz, o sea las grabaciones sin carpeta.
                             val visible = folderFilter?.let { folder ->
                                 allRecordings.filter { it.folder == folder }
+                                    // dentro de una carpeta, de la mas antigua a la mas reciente
+                                    .sortedBy { it.dateTaken }
                             } ?: allRecordings
 
                             dispatch(Msg.ListUpdated(visible))

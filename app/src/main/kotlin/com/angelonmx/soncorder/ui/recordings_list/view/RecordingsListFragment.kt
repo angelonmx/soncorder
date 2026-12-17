@@ -40,7 +40,8 @@ class RecordingsListFragment : RecStudioFragment() {
         controller =
             controllerFactory.create(
                 instanceKeeper = instanceKeeper(),
-                folder = arguments?.getString(ARG_FOLDER)?.takeIf { it.isNotBlank() },
+                // null = todas las grabaciones; "" = solo las de la raiz
+                folder = arguments?.getString(ARG_FOLDER),
             )
 
         return root
