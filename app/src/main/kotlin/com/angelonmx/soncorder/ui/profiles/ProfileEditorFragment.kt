@@ -84,14 +84,7 @@ class ProfileEditorFragment : Fragment() {
         current = profileId?.let { profiles.getById(it) } ?: newProfileFromSelected()
 
         containers = capabilities.containers
-        binding.profileFormatInput.setText(
-            current!!.container?.let { id -> containers.firstOrNull { it.id == id }?.displayName }
-                ?: containers.first().displayName,
-            false,
-        )
-        binding.profileFormatInput.setAdapter(
-            dropdown(containers.map { it.displayName })
-        )
+        binding.profileFormatInput.setAdapter(dropdown(containers.map { it.displayName }))
         binding.profileFormatInput.setOnItemClickListener { _, _, position, _ ->
             applyContainer(containers[position])
         }
@@ -125,7 +118,7 @@ class ProfileEditorFragment : Fragment() {
         }
 
         binding.profileCodecInput.setOnItemClickListener { _, _, position, _ ->
-            applyCodec(codecs[position])
+            showCodec(codecs[position], mutateProfile = true)
         }
         binding.profileResolutionInput.setOnItemClickListener { _, _, position, _ ->
             applyResolution(position)
@@ -141,7 +134,31 @@ class ProfileEditorFragment : Fragment() {
         binding.editorSave.setOnClickListener { save() }
         binding.editorCancel.setOnClickListener { findNavController().navigateUp() }
 
-        applyContainer(containers.firstOrNull { it.id == current!!.container } ?: containers.first())
+        // Se pinta lo guardado, sin cambiarlo: abrir el editor no puede
+        // modificar ningun ajuste del perfil.
+        showStoredFormat()
+    }
+
+    /** Formato guardado. Si el telefono ya no lo ofrece se avisa, sin cambiarlo. */
+    private fun showStoredFormat() {
+        val container = containers.firstOrNull { it.id == current!!.container }
+        if (container == null) {
+            binding.profileFormatInput.setText(current!!.containerId, false)
+            binding.profileFormatLayout.error = getString(R.string.profile_editor_format_missing)
+            codecs = capabilities.codecs.filter { it.id == current!!.codec }
+                .ifEmpty { capabilities.codecs }
+            binding.profileCodecInput.setAdapter(dropdown(codecs.map { it.displayName }))
+            if (codecs.isNotEmpty()) showCodec(codecs.first(), mutateProfile = false)
+            return
+        }
+
+        binding.profileFormatInput.setText(container.displayName, false)
+        binding.profileFormatLayout.error = formatEncoder.unavailableReason(container.id)
+        current = ProfileEditorLoad.load(current!!, container, capabilities)
+        codecs = container.availableCodecs(capabilities)
+        binding.profileCodecInput.setAdapter(dropdown(codecs.map { it.displayName }))
+        val codec = codecs.firstOrNull { it.id == current!!.codec } ?: codecs.firstOrNull()
+        if (codec != null) showCodec(codec, mutateProfile = true)
     }
 
     /** Opciones del ajuste de dispositivo de entrada, en el orden que se muestran. */
@@ -211,9 +228,7 @@ class ProfileEditorFragment : Fragment() {
     // ---------------- formato, codec, frecuencia, resolucion ----------------
 
     private fun applyContainer(container: Container) {
-        containers.firstOrNull { it.id == container.id }?.let {
-            binding.profileFormatInput.setText(it.displayName, false)
-        }
+        binding.profileFormatInput.setText(container.displayName, false)
         // el contenedor elegido se guarda en el perfil: antes se conservaba el
         // anterior y por eso salian combinaciones imposibles como WAV con Opus
         current = current!!.copy(containerId = container.id.name)
@@ -223,76 +238,47 @@ class ProfileEditorFragment : Fragment() {
         codecs = container.availableCodecs(capabilities)
         binding.profileCodecInput.setAdapter(dropdown(codecs.map { it.displayName }))
 
-        val codec = codecs.firstOrNull { it.id == current!!.codec } ?: codecs.first()
-        applyCodec(codec)
+        val codec = codecs.firstOrNull { it.id == current!!.codec } ?: codecs.firstOrNull()
+        if (codec != null) showCodec(codec, mutateProfile = true)
     }
 
-    private fun applyCodec(codec: Codec<*>) {
+    /**
+     * Pinta codificador, frecuencia y calidad. Con mutateProfile en true deja
+     * el perfil igual a lo que se ve; en false solo lo muestra.
+     */
+    private fun showCodec(codec: Codec<*>, mutateProfile: Boolean) {
         binding.profileCodecInput.setText(codec.displayName, false)
 
-        sampleRates = codec.supportedSampleRates
-            .intersect(capabilities.sampleRatesSupportedByDevice)
-            .sorted()
-            .ifEmpty { codec.supportedSampleRates }
-
+        sampleRates = ProfileEditorLoad.sampleRateOptions(codec, capabilities)
         binding.profileSampleRateInput.setAdapter(
             dropdown(sampleRates.map { "${it / 1000} kHz" })
         )
-        val rate = current!!.sampleRate.takeIf { it in sampleRates }
-            ?: sampleRates.lastOrNull() ?: current!!.sampleRate
+        val rate = ProfileEditorLoad.sampleRate(codec, capabilities, current!!)
         binding.profileSampleRateInput.setText("${rate / 1000} kHz", false)
 
-        resolutionLabels = emptyList<String>().toMutableList()
-        val labels = mutableListOf<String>()
-        val values = mutableListOf<Any>()
+        resolutionValues = ProfileEditorLoad.resolutionOptions(codec)
+        resolutionLabels = resolutionValues.map(::resolutionLabel)
+        binding.profileResolutionInput.setAdapter(dropdown(resolutionLabels))
 
-        when (val options = codec.resolutionOptions) {
-            is BitRateSettingType.BitDepthDiscreteValues -> {
-                options.availableOptions.forEach { depth ->
-                    labels += bitDepthLabel(depth)
-                    values += depth
-                }
-            }
+        val position = ProfileEditorLoad.resolutionPosition(codec, current!!)
+        binding.profileResolutionInput.setText(resolutionLabels.getOrElse(position) { "" }, false)
 
-            is BitRateSettingType.BitRateDiscreteValues -> {
-                options.bitRateOptions.forEach { rateKbps ->
-                    labels += "$rateKbps kbps"
-                    values += rateKbps
-                }
-            }
-
-            is BitRateSettingType.BitRateContinuousRange -> {
-                var value = options.min
-                while (value <= options.max) {
-                    labels += "${value.toInt()} kbps"
-                    values += value
-                    value += 16f
-                }
-            }
-
-            is BitRateSettingType.BitRateValues -> {
-                labels += "${options.default} kbps"
-                values += options.default
-            }
-
-            BitRateSettingType.None -> {
-                labels += getString(R.string.profile_editor_resolution_fixed)
-                values += Unit
-            }
+        if (mutateProfile) {
+            val (bitRate, bitDepth) = ProfileEditorLoad.resolutionFor(codec, current!!, position)
+            current = current!!.copy(
+                codecId = codec.id.name,
+                sampleRate = rate,
+                bitRateKbps = bitRate,
+                bitDepth = bitDepth,
+            )
         }
+    }
 
-        resolutionLabels = labels
-        resolutionValues = values
-        binding.profileResolutionInput.setAdapter(dropdown(labels))
-
-        val selectedLabel = labels.firstOrNull() ?: ""
-        binding.profileResolutionInput.setText(selectedLabel, false)
-        applyResolution(0)
-
-        current = current!!.copy(
-            codecId = codec.id.name,
-            sampleRate = rate,
-        )
+    private fun resolutionLabel(value: Any): String = when (value) {
+        is PcmBitDepthOption -> bitDepthLabel(value)
+        is com.angelonmx.soncorder.entities.audio_settings.BitDepthOption -> bitDepthLabel(value)
+        is Float -> "$value kbps"
+        else -> getString(R.string.profile_editor_resolution_fixed)
     }
 
     private fun applyResolution(position: Int) {

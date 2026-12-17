@@ -357,6 +357,7 @@
     <string name="effect_speed_ms">Velocidad</string>
     <string name="effect_hold_ms">Silencio antes de cortar</string>
 
+    <string name="profile_editor_format_missing">Este teléfono ya no ofrece ese formato. El perfil no se cambia; elige otro formato si quieres grabarlo aquí.</string>
     <string name="profile_editor_input_device">Dispositivo de entrada</string>
     <string name="profile_editor_input_device_desc">Elige qué micrófono usar en este perfil</string>
     <string name="profile_editor_input_device_missing">Ese dispositivo no está conectado ahora. Al grabar se usará el que decida Android.</string>
