@@ -9,6 +9,8 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.media3.common.MediaItem
+import androidx.media3.exoplayer.ExoPlayer
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -18,6 +20,8 @@ import com.angelonmx.soncorder.databinding.FragmentFoldersBinding
 import com.angelonmx.soncorder.databinding.ItemFolderBinding
 import com.angelonmx.soncorder.domain.recordings_list.Recording
 import com.angelonmx.soncorder.folders.FoldersRepository
+import com.angelonmx.soncorder.sort.RecordingSortOrder
+import com.angelonmx.soncorder.sort.SortOrderRepository
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
@@ -27,7 +31,8 @@ import javax.inject.Inject
 
 /**
  * Carpetas de grabaciones: crear, abrir (para ver y reproducir lo que tienen
- * dentro), renombrar y borrar. Todo etiquetado para TalkBack.
+ * dentro), renombrar y borrar. Si no hay carpetas pero si grabaciones en la
+ * raiz, se muestran esas grabaciones con el orden elegido en Ajustes.
  */
 @AndroidEntryPoint
 class FoldersFragment : Fragment() {
@@ -38,13 +43,19 @@ class FoldersFragment : Fragment() {
     @Inject
     lateinit var recordingsRepository: RecordingsListRepository
 
+    @Inject
+    lateinit var sortOrder: SortOrderRepository
+
     private var _binding: FragmentFoldersBinding? = null
     private val binding get() = _binding!!
 
-    private val adapter = FoldersAdapter()
+    private val adapter = EntryAdapter()
 
     private var recordings: List<Recording> = emptyList()
     private var query: String = ""
+    private var order: RecordingSortOrder = RecordingSortOrder.DEFAULT
+
+    private var player: ExoPlayer? = null
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -73,9 +84,12 @@ class FoldersFragment : Fragment() {
             override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) = Unit
             override fun afterTextChanged(s: android.text.Editable?) {
                 query = s?.toString().orEmpty().trim()
-                adapter.submit(if (query.isBlank()) buildEntries() else searchResults())
+                refresh()
             }
         })
+
+        binding.foldersPlayerStop.setOnClickListener { stopPlayback() }
+        binding.foldersPlayerToggle.setOnClickListener { togglePlayback() }
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -83,31 +97,54 @@ class FoldersFragment : Fragment() {
                     recordingsRepository.recordings.collect { list ->
                         recordings = list
                         folders.remember(list.map { it.folder }.filter { it.isNotBlank() })
-                        adapter.submit(if (query.isBlank()) buildEntries() else searchResults())
+                        refresh()
                     }
                 }
                 launch {
-                    folders.folders.collect {
-                        adapter.submit(if (query.isBlank()) buildEntries() else searchResults())
+                    folders.folders.collect { refresh() }
+                }
+                launch {
+                    sortOrder.order.collect { newOrder ->
+                        order = newOrder
+                        refresh()
                     }
                 }
             }
         }
     }
 
-    /**
-     * Resultados del buscador: grabaciones de todas las carpetas, con el
-     * nombre de su carpeta para saber de donde salieron.
-     */
-    private fun searchResults(): List<String> =
-        recordings
-            .filter { it.name.contains(query, ignoreCase = true) }
-            .sortedByDescending { it.dateTaken }
-            .map { it.folder.ifBlank { ROOT_FOLDER } }
+    private fun refresh() {
+        if (_binding == null) return
+        adapter.submit(buildEntries())
+    }
 
-    /** La raiz siempre aparece, aunque este vacia. */
-    private fun buildEntries(): List<String> =
-        listOf(ROOT_FOLDER) + folders.folders.value
+    private sealed interface Entry {
+        data class FolderEntry(val path: String) : Entry
+        data class RecordingEntry(val recording: Recording) : Entry
+    }
+
+    /**
+     * Buscando se muestran grabaciones de todas las carpetas. Sin buscar, las
+     * carpetas; y si no hay ninguna carpeta, las grabaciones de la raiz.
+     */
+    private fun buildEntries(): List<Entry> {
+        if (query.isNotBlank()) {
+            return order
+                .sort(recordings.filter { it.name.contains(query, ignoreCase = true) })
+                .map { Entry.RecordingEntry(it) }
+        }
+
+        val hasSubfolders = folders.folders.value.isNotEmpty()
+        if (!hasSubfolders) {
+            val rootRecordings = order.sort(recordings.filter { it.folder.isBlank() })
+            if (rootRecordings.isNotEmpty()) {
+                return rootRecordings.map { Entry.RecordingEntry(it) }
+            }
+        }
+
+        return listOf(Entry.FolderEntry(ROOT_FOLDER)) +
+            folders.folders.value.map { Entry.FolderEntry(it) }
+    }
 
     private fun labelFor(folder: String): String =
         if (folder == ROOT_FOLDER) getString(R.string.start_dialog_folder_root) else folder
@@ -131,6 +168,8 @@ class FoldersFragment : Fragment() {
                 val error = folders.create(input.text?.toString().orEmpty())
                 if (error != null) {
                     Toast.makeText(requireContext(), error, Toast.LENGTH_SHORT).show()
+                } else {
+                    refresh()
                 }
             }
             .setNegativeButton(R.string.profile_action_cancel, null)
@@ -152,6 +191,8 @@ class FoldersFragment : Fragment() {
                 val error = folders.rename(folder, input.text?.toString().orEmpty())
                 if (error != null) {
                     Toast.makeText(requireContext(), error, Toast.LENGTH_SHORT).show()
+                } else {
+                    refresh()
                 }
             }
             .setNegativeButton(R.string.profile_action_cancel, null)
@@ -159,26 +200,20 @@ class FoldersFragment : Fragment() {
     }
 
     private fun confirmDelete(folder: String) {
-        val count = recordings.count { it.folder == folder }
-        val message = if (count > 0) {
-            getString(R.string.folder_delete_message_with_recordings, count)
-        } else {
-            getString(R.string.folder_delete_message)
+        val count = countFor(folder)
+
+        if (count > 0 || folders.hasChildren(folder)) {
+            Toast.makeText(requireContext(), R.string.folder_delete_not_empty, Toast.LENGTH_LONG)
+                .show()
+            return
         }
 
         MaterialAlertDialogBuilder(requireContext())
-            .setTitle(getString(R.string.folder_delete_title, folder))
-            .setMessage(message)
+            .setTitle(getString(R.string.folder_delete_title, folder.substringAfterLast('/')))
+            .setMessage(R.string.folder_delete_message)
             .setPositiveButton(R.string.profile_action_delete) { _, _ ->
-                if (count > 0) {
-                    Toast.makeText(
-                        requireContext(),
-                        R.string.folder_delete_not_empty,
-                        Toast.LENGTH_LONG,
-                    ).show()
-                } else {
-                    folders.delete(folder)
-                }
+                folders.delete(folder)
+                refresh()
             }
             .setNegativeButton(R.string.profile_action_cancel, null)
             .show()
@@ -193,11 +228,56 @@ class FoldersFragment : Fragment() {
         )
     }
 
-    private inner class FoldersAdapter : RecyclerView.Adapter<FoldersAdapter.Holder>() {
+    // ---------------- reproduccion ----------------
 
-        private val items = mutableListOf<String>()
+    private fun play(recording: Recording) {
+        stopPlayback()
 
-        fun submit(newItems: List<String>) {
+        val exoPlayer = ExoPlayer.Builder(requireContext()).build()
+        player = exoPlayer
+        exoPlayer.setMediaItem(MediaItem.fromUri(recording.uri))
+        exoPlayer.prepare()
+        exoPlayer.play()
+
+        binding.foldersPlayer.visibility = View.VISIBLE
+        binding.foldersPlayerTitle.text = recording.name
+        binding.foldersPlayerTitle.contentDescription =
+            getString(R.string.player_now_playing, recording.name)
+        binding.foldersPlayerToggle.contentDescription = getString(R.string.player_pause)
+        binding.foldersPlayerToggle.setIconResource(android.R.drawable.ic_media_pause)
+    }
+
+    private fun togglePlayback() {
+        val exoPlayer = player ?: return
+        if (exoPlayer.isPlaying) {
+            exoPlayer.pause()
+            binding.foldersPlayerToggle.contentDescription = getString(R.string.player_play)
+            binding.foldersPlayerToggle.setIconResource(android.R.drawable.ic_media_play)
+        } else {
+            exoPlayer.play()
+            binding.foldersPlayerToggle.contentDescription = getString(R.string.player_pause)
+            binding.foldersPlayerToggle.setIconResource(android.R.drawable.ic_media_pause)
+        }
+    }
+
+    private fun stopPlayback() {
+        player?.release()
+        player = null
+        if (_binding != null) binding.foldersPlayer.visibility = View.GONE
+    }
+
+    private fun formatDuration(millis: Long): String {
+        val totalSeconds = millis / 1000
+        val minutes = totalSeconds / 60
+        val seconds = totalSeconds % 60
+        return minutes.toString() + ":" + seconds.toString().padStart(2, '0')
+    }
+
+    private inner class EntryAdapter : RecyclerView.Adapter<EntryAdapter.Holder>() {
+
+        private val items = mutableListOf<Entry>()
+
+        fun submit(newItems: List<Entry>) {
             items.clear()
             items.addAll(newItems)
             notifyDataSetChanged()
@@ -209,13 +289,16 @@ class FoldersFragment : Fragment() {
         override fun getItemCount() = items.size
 
         override fun onBindViewHolder(holder: Holder, position: Int) {
-            holder.bind(items[position])
+            when (val entry = items[position]) {
+                is Entry.FolderEntry -> holder.bindFolder(entry.path)
+                is Entry.RecordingEntry -> holder.bindRecording(entry.recording)
+            }
         }
 
         inner class Holder(private val itemBinding: ItemFolderBinding) :
             RecyclerView.ViewHolder(itemBinding.root) {
 
-            fun bind(folder: String) {
+            fun bindFolder(folder: String) {
                 val isRoot = folder == ROOT_FOLDER
                 val label = labelFor(folder)
                 val count = countFor(folder)
@@ -225,13 +308,12 @@ class FoldersFragment : Fragment() {
 
                 itemBinding.folderName.text = label
                 itemBinding.folderSummary.text = summary
-                itemBinding.folderRow.contentDescription = "$label. $summary"
+                itemBinding.folderRow.contentDescription = label + ". " + summary
                 itemBinding.folderRow.setOnClickListener { open(folder) }
 
                 itemBinding.folderOptions.contentDescription =
                     getString(R.string.folder_options_desc_for, label)
                 itemBinding.folderOptions.setOnClickListener {
-                    // la raiz solo se abre
                     val actions = if (isRoot) {
                         arrayOf(
                             getString(R.string.folder_action_open),
@@ -258,10 +340,60 @@ class FoldersFragment : Fragment() {
                         .show()
                 }
             }
+
+            fun bindRecording(recording: Recording) {
+                val duration = formatDuration(recording.durationMs)
+                val folderLabel = if (recording.folder.isBlank()) {
+                    getString(R.string.start_dialog_folder_root)
+                } else {
+                    recording.folder
+                }
+                val summary = getString(R.string.recording_entry_subtitle, duration, folderLabel)
+
+                itemBinding.folderName.text = recording.name
+                itemBinding.folderSummary.text = summary
+                itemBinding.folderRow.contentDescription = recording.name + ". " + summary
+                itemBinding.folderRow.setOnClickListener { play(recording) }
+
+                itemBinding.folderOptions.contentDescription =
+                    getString(R.string.entry_options_desc_for, recording.name)
+                itemBinding.folderOptions.setOnClickListener {
+                    val actions = arrayOf(
+                        getString(R.string.player_play),
+                        getString(R.string.recordings_list_action_share),
+                        getString(R.string.recordings_list_action_delete_forever),
+                        getString(R.string.profile_action_cancel),
+                    )
+                    MaterialAlertDialogBuilder(requireContext())
+                        .setTitle(recording.name)
+                        .setItems(actions) { _, index ->
+                            when (index) {
+                                0 -> play(recording)
+                                1 -> share(recording)
+                                2 -> recordingsRepository.delete(listOf(recording.uri))
+                            }
+                        }
+                        .show()
+                }
+            }
         }
     }
 
+    private fun share(recording: Recording) {
+        val intent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+            type = recording.mimeType
+            putExtra(android.content.Intent.EXTRA_STREAM, recording.uri)
+            addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+        startActivity(
+            android.content.Intent.createChooser(
+                intent, getString(R.string.recordings_list_action_share)
+            )
+        )
+    }
+
     override fun onDestroyView() {
+        stopPlayback()
         _binding = null
         super.onDestroyView()
     }

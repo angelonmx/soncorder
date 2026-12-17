@@ -44,6 +44,9 @@ class FolderDetailFragment : Fragment() {
     @Inject
     lateinit var recordingsRepository: RecordingsListRepository
 
+    @Inject
+    lateinit var sortOrder: com.angelonmx.soncorder.sort.SortOrderRepository
+
     private var _binding: FragmentFolderDetailBinding? = null
     private val binding get() = _binding!!
 
@@ -51,6 +54,8 @@ class FolderDetailFragment : Fragment() {
     private var path: String = ""
     private var query: String = ""
     private var recordings: List<Recording> = emptyList()
+    private var order: com.angelonmx.soncorder.sort.RecordingSortOrder =
+        com.angelonmx.soncorder.sort.RecordingSortOrder.DEFAULT
 
     private var player: ExoPlayer? = null
 
@@ -98,6 +103,12 @@ class FolderDetailFragment : Fragment() {
                 launch {
                     folders.folders.collect { adapter.submit(buildEntries()) }
                 }
+                launch {
+                    sortOrder.order.collect { newOrder ->
+                        order = newOrder
+                        adapter.submit(buildEntries())
+                    }
+                }
             }
         }
     }
@@ -113,16 +124,14 @@ class FolderDetailFragment : Fragment() {
     private fun buildEntries(): List<Entry> {
         if (query.isNotBlank()) {
             // buscando: se buscan grabaciones en todas las carpetas
-            return recordings
-                .filter { it.name.contains(query, ignoreCase = true) }
-                .sortedByDescending { it.dateTaken }
+            return order
+                .sort(recordings.filter { it.name.contains(query, ignoreCase = true) })
                 .map { Entry.RecordingEntry(it) }
         }
 
         val subfolders = folders.childrenOf(path).sorted().map { Entry.FolderEntry(it) }
-        val files = recordings
-            .filter { it.folder == path }
-            .sortedByDescending { it.dateTaken }
+        val files = order
+            .sort(recordings.filter { it.folder == path })
             .map { Entry.RecordingEntry(it) }
 
         return subfolders + files

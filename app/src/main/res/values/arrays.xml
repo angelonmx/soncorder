@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="sort_order_entries">
+        <item>Alfabético</item>
+        <item>De la más reciente a la más antigua</item>
+        <item>De la más antigua a la más reciente</item>
+    </string-array>
+
+    <string-array name="sort_order_values">
+        <item>NAME</item>
+        <item>NEWEST</item>
+        <item>OLDEST</item>
+    </string-array>
+</resources>

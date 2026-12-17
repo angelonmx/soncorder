@@ -210,4 +210,6 @@
     <string name="player_pause">Pausar</string>
     <string name="player_stop">Detener la reproducción</string>
     <string name="player_now_playing">Reproduciendo %1$s</string>
+    <string name="prefs_order_category">Orden de las grabaciones</string>
+    <string name="prefs_sort_order">Ordenar las grabaciones</string>
 </resources>
