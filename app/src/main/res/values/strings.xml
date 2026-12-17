@@ -212,4 +212,44 @@
     <string name="player_now_playing">Reproduciendo %1$s</string>
     <string name="prefs_order_category">Orden de las grabaciones</string>
     <string name="prefs_sort_order">Ordenar las grabaciones</string>
+
+    <!-- Panel de navegación -->
+    <string name="nav_close_drawer">Cerrar panel de navegación</string>
+    <string name="nav_header_subtitle">Grabadora de voz</string>
+
+    <!-- Pantalla de error -->
+    <string name="crash_go_to_issues">Ir a los problemas en GitHub</string>
+    <string name="crash_restart">Reiniciar la aplicación</string>
+    <string name="crash_dismiss">Descartar</string>
+    <string name="error_generic">Ocurrió un error</string>
+
+    <!-- Borrar grabaciones -->
+    <string name="recordings_delete_title">Borrando archivos</string>
+    <string name="recordings_delete_message">¿Confirmas que quieres borrar %1$d archivo(s) seleccionado(s)?</string>
+
+    <!-- Notificaciones -->
+    <string name="notif_channel_status_name">Estado de la grabación</string>
+    <string name="notif_channel_status_desc">Se muestra mientras hay una grabación en curso o en pausa</string>
+    <string name="notif_channel_stop_name">Grabación detenida de forma inesperada</string>
+    <string name="notif_channel_stop_desc">Se envía si una grabación se detuvo porque el teléfono se quedó sin batería o sin almacenamiento</string>
+    <string name="notif_paused_on_call_title">Grabación en pausa</string>
+    <string name="notif_paused_on_call_text">Llamada entrante</string>
+    <string name="notif_stopped_title">Grabación detenida</string>
+
+    <!-- Textos de bibliotecas que salen en pantalla -->
+    <string name="rec_dialog_activity_label">Grabar</string>
+    <string name="nav_app_bar_open_drawer_description">Abrir panel de navegación</string>
+    <string name="not_set">Sin definir</string>
+    <string name="permissionx_manage_external_storage">Acceso a todos los archivos</string>
+    <string name="permissionx_write_settings">Modificar la configuración del sistema</string>
+    <string name="customactivityoncrash_error_activity_close_app">Cerrar la aplicación</string>
+    <string name="customactivityoncrash_error_activity_error_details">Detalles del error</string>
+    <string name="customactivityoncrash_error_activity_error_details_title">Detalles del error</string>
+    <string name="customactivityoncrash_error_activity_error_details_close">Cerrar</string>
+    <string name="customactivityoncrash_error_activity_error_details_clipboard_label">Información del error</string>
+    <string name="abc_search_hint">Buscar…</string>
+    <string name="abc_searchview_description_search">Buscar</string>
+    <string name="abc_searchview_description_voice">Búsqueda por voz</string>
+    <string name="abc_capital_on">ACTIVADO</string>
+    <string name="abc_capital_off">DESACTIVADO</string>
 </resources>

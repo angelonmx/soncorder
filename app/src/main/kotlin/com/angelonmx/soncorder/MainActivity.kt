@@ -12,8 +12,11 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
 import androidx.navigation.fragment.NavHostFragment
+import androidx.drawerlayout.widget.DrawerLayout
+import androidx.core.view.GravityCompat
+import androidx.appcompat.app.ActionBarDrawerToggle
+import androidx.navigation.NavController
 import androidx.navigation.ui.AppBarConfiguration
-import androidx.navigation.ui.setupActionBarWithNavController
 import androidx.navigation.ui.setupWithNavController
 import androidx.preference.PreferenceManager
 import dagger.hilt.android.AndroidEntryPoint
@@ -43,7 +46,6 @@ class MainActivity : AppCompatActivity() {
 
         // todo: https://developer.android.com/guide/navigation/testing
         setSupportActionBar(binding.toolbar)
-        binding.toolbar.setNavigationContentDescription(R.string.nav_open_drawer)
 
         val navHostFragment = binding.navHostFragmentActivityMain
             .getFragment<NavHostFragment>()
@@ -61,10 +63,50 @@ class MainActivity : AppCompatActivity() {
             binding.drawerLayout,
         )
 
-        setupActionBarWithNavController(navController, appBarConfiguration)
         binding.navView.setupWithNavController(navController)
+        setupNavigation(navController, appBarConfiguration)
 
         PreferenceManager.setDefaultValues(this, R.xml.preferences, false)
+    }
+
+    /**
+     * Deja el panel lateral siempre alcanzable: el botón de menú (tres líneas) arriba
+     * a la izquierda abre y cierra el panel, y en las pantallas internas ese mismo
+     * botón se vuelve la flecha de atrás. El título de cada sección se pone aquí.
+     */
+    private fun setupNavigation(
+        navController: NavController,
+        appBarConfiguration: AppBarConfiguration,
+    ) {
+        val toggle = ActionBarDrawerToggle(
+            this,
+            binding.drawerLayout,
+            binding.toolbar,
+            R.string.nav_open_drawer,
+            R.string.nav_close_drawer,
+        )
+        binding.drawerLayout.addDrawerListener(toggle)
+        toggle.syncState()
+
+        binding.toolbar.setNavigationOnClickListener {
+            if (toggle.isDrawerIndicatorEnabled) {
+                binding.drawerLayout.openDrawer(GravityCompat.START)
+            } else if (!navController.navigateUp()) {
+                binding.drawerLayout.closeDrawer(GravityCompat.START)
+            }
+        }
+
+        // Al tocar un elemento del panel se navega y el panel se cierra solo
+        binding.navView.setNavigationItemSelectedListener { item ->
+            binding.drawerLayout.closeDrawer(GravityCompat.START)
+            androidx.navigation.ui.NavigationUI.onNavDestinationSelected(item, navController)
+        }
+
+        navController.addOnDestinationChangedListener { _, destination, _ ->
+            val esPrincipal = appBarConfiguration.topLevelDestinations.contains(destination.id)
+            binding.toolbar.title = destination.label ?: getString(R.string.app_name)
+            toggle.isDrawerIndicatorEnabled = esPrincipal
+        }
     }
 
     private fun applyWindowInsetsListener(rootView: View) {

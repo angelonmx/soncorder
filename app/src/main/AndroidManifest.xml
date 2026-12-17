@@ -47,7 +47,7 @@
 
         <activity android:name=".ui.RecordDialogActivity"
             android:exported="true"
-            android:label="Record">
+            android:label="@string/rec_dialog_activity_label">
 
             <intent-filter>
 

@@ -36,8 +36,8 @@ class RecordingNotificationsManagerImpl @Inject constructor(
     fun createRecInProgressNotificationChannel() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             // Create the NotificationChannel.
-            val name = "Recording status"
-            val descriptionText = "Shown while a recording is in progress or paused"
+            val name = context.getString(R.string.notif_channel_status_name)
+            val descriptionText = context.getString(R.string.notif_channel_status_desc)
             val importance = NotificationManager.IMPORTANCE_HIGH
             val mChannel = NotificationChannel(REC_IN_PROGRESS_CHANNEL_ID, name, importance)
             mChannel.description = descriptionText
@@ -51,9 +51,9 @@ class RecordingNotificationsManagerImpl @Inject constructor(
     fun createPrematureStopNotificationChannel() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             // Create the NotificationChannel.
-            val name = "Recording stopped abruptly"
+            val name = context.getString(R.string.notif_channel_stop_name)
             val descriptionText =
-                "Sent if a recording was stopped because the device was running out of battery or storage"
+                context.getString(R.string.notif_channel_stop_desc)
             val importance = NotificationManager.IMPORTANCE_HIGH
             val mChannel = NotificationChannel(REC_ABRUPT_STOP_CHANNEL_ID, name, importance)
             mChannel.description = descriptionText
@@ -68,8 +68,8 @@ class RecordingNotificationsManagerImpl @Inject constructor(
         if (PermissionX.isGranted(context, PermissionX.permission.POST_NOTIFICATIONS)) {
             NotificationCompat.Builder(context, REC_ABRUPT_STOP_CHANNEL_ID)
                 .setSmallIcon(R.mipmap.ic_launcher)
-                .setContentTitle("Recording paused")
-                .setContentText("Incoming phone call")
+                .setContentTitle(context.getString(R.string.notif_paused_on_call_title))
+                .setContentText(context.getString(R.string.notif_paused_on_call_text))
                 .setPriority(NotificationCompat.PRIORITY_MAX)
                 .setContentIntent(
                     PendingIntent.getActivity(
@@ -97,7 +97,7 @@ class RecordingNotificationsManagerImpl @Inject constructor(
         if (PermissionX.isGranted(context, PermissionX.permission.POST_NOTIFICATIONS)) {
             NotificationCompat.Builder(context, REC_ABRUPT_STOP_CHANNEL_ID)
                 .setSmallIcon(R.mipmap.ic_launcher)
-                .setContentTitle("Recording stopped")
+                .setContentTitle(context.getString(R.string.notif_stopped_title))
                 .setContentText(explanation)
                 .setPriority(NotificationCompat.PRIORITY_MAX)
                 .setContentIntent(

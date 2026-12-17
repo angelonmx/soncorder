@@ -308,8 +308,8 @@ class RecordingsListViewImpl(
                 } else {
                     // todo: dialogFragment, lift strings
                     MaterialAlertDialogBuilder(context)
-                        .setTitle("Deleting files")
-                        .setMessage("Do you confirm deleting ${uris.size} selected file(s)?")
+                        .setTitle(R.string.recordings_delete_title)
+                        .setMessage(context.getString(R.string.recordings_delete_message, uris.size))
                         .setPositiveButton(android.R.string.yes) { _, _ ->
                             // todo: move this logic somewhere
                             uris.forEach { uri ->

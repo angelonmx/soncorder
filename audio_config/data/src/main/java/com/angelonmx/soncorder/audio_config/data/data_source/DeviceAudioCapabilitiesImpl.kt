@@ -277,23 +277,23 @@ class DeviceAudioCapabilitiesImpl @Inject constructor(
                 defaultAudioSource,
                 AudioSourceOption(
                     MediaRecorder.AudioSource.MIC,
-                    "Mic",
-                    "Regular microphone input (some processing may be applied by device)"
+                    "Micrófono",
+                    "Entrada de micrófono normal. El teléfono puede aplicar algo de procesamiento"
                 ),
                 AudioSourceOption(
                     MediaRecorder.AudioSource.CAMCORDER,
-                    "Camcorder",
-                    "Input tuned for video recording. If there are many microphones, this would be the one with the same orientation as the camera"
+                    "Cámara de video",
+                    "Entrada pensada para grabar video. Si el teléfono tiene varios micrófonos, usa el de la misma orientación que la cámara"
                 ),
                 AudioSourceOption(
                     MediaRecorder.AudioSource.VOICE_RECOGNITION,
-                    "Voice recognition",
-                    "Tuned for voice recognition"
+                    "Reconocimiento de voz",
+                    "Ajustada para reconocimiento de voz"
                 ),
                 AudioSourceOption(
                     MediaRecorder.AudioSource.VOICE_COMMUNICATION,
-                    "Voice communication",
-                    "Tuned for VoIP and the like. Applies processing like echo cancellation or gain control (determined by device manufacturer)"
+                    "Comunicación de voz",
+                    "Ajustada para VoIP y similares. Aplica procesamiento como cancelación de eco o control de ganancia, según el fabricante"
                 ),
             )
         )
@@ -301,8 +301,8 @@ class DeviceAudioCapabilitiesImpl @Inject constructor(
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             add(AudioSourceOption(
                 MediaRecorder.AudioSource.VOICE_PERFORMANCE,
-                "Voice performance",
-                "Reduced latency"
+                "Voz para actuación",
+                "Latencia reducida"
             ))
         }
 
@@ -313,8 +313,8 @@ class DeviceAudioCapabilitiesImpl @Inject constructor(
             add(
                 AudioSourceOption(
                     MediaRecorder.AudioSource.UNPROCESSED,
-                    "Unprocessed",
-                    "No processing if the phone supports it, default otherwise"
+                    "Sin procesar",
+                    "Sin procesamiento si el teléfono lo permite; si no, usa la entrada predeterminada"
                 )
             )
         }
@@ -345,8 +345,8 @@ class DeviceAudioCapabilitiesImpl @Inject constructor(
 
         val defaultAudioSource = AudioSourceOption(
             MediaRecorder.AudioSource.DEFAULT,
-            "Default",
-            "Default audio input. Some processing may be applied by device"
+            "Predeterminada",
+            "Entrada de audio predeterminada. El teléfono puede aplicar algo de procesamiento"
         )
     }
 

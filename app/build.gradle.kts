@@ -25,10 +25,10 @@ android {
         applicationId = brand("applicationId", "com.angelonmx.soncorder")
         minSdk = 21
         targetSdk = 36
-        versionCode = androidAutoVersion.versionCode
-        versionName = androidAutoVersion.versionName
+        versionCode = 9
+        versionName = "0.2"
 
-        resValue("string", "version_name", androidAutoVersion.versionName)
+        resValue("string", "version_name", "0.2")
 
         // Permite compilar solo para una ABI, por ejemplo
         //   ./gradlew assembleFullDebug -Psoncorder.abiFilter=arm64-v8a

@@ -73,13 +73,13 @@ class RecordAudioUseCase @Inject constructor(
 
             SystemEvent.LOW_STORAGE -> {
                 if (userSettings.userSettings.value.stopOnLowStorage) {
-                    stopAbruptly("The device is running out of storage.")
+                    stopAbruptly("El teléfono se está quedando sin almacenamiento.")
                 }
             }
 
             SystemEvent.LOW_BATTERY -> {
                 if (userSettings.userSettings.value.stopOnLowBattery) {
-                    stopAbruptly(explanation = "The device is running out of battery.")
+                    stopAbruptly(explanation = "El teléfono se está quedando sin batería.")
                 }
             }
 

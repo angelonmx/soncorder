@@ -126,7 +126,7 @@ class HomeViewImpl(
 
             is Label.Error -> {
                 // todo: Localize; add snakbar with btn with reporting capability
-                Toast.makeText(context, "Error", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, R.string.error_generic, Toast.LENGTH_SHORT).show()
             }
         }
     }

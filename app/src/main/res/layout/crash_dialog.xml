@@ -26,7 +26,7 @@
             android:layout_width="match_parent"
             android:layout_height="60dp"
             android:layout_marginBottom="8dp"
-            android:text="Go to GitHub issues"
+            android:text="@string/crash_go_to_issues"
             app:icon="@drawable/ic_open_externally" />
 
         <com.google.android.material.button.MaterialButton
@@ -35,7 +35,7 @@
             android:layout_width="match_parent"
             android:layout_height="60dp"
             android:layout_marginBottom="8dp"
-            android:text="Restart the app"
+            android:text="@string/crash_restart"
             app:icon="@drawable/ic_restart" />
 
         <com.google.android.material.button.MaterialButton
@@ -43,7 +43,7 @@
 
             android:layout_width="match_parent"
             android:layout_height="60dp"
-            android:text="Dismiss"
+            android:text="@string/crash_dismiss"
             app:icon="@drawable/ic_close" />
 
     </LinearLayout>
