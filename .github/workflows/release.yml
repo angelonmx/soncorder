@@ -91,10 +91,11 @@ jobs:
           set -euo pipefail
           mkdir -p release-assets
           VERSION="${{ steps.version.outputs.name }}"
+          ls -l app/build/outputs/apk/full/release/ || true
           for abi in arm64-v8a armeabi-v7a universal; do
-            src="app/build/outputs/apk/full/release/app-${abi}-release.apk"
-            if [ ! -f "$src" ]; then
-              echo "::error::No existe $src"
+            src=$(ls app/build/outputs/apk/full/release/*"${abi}"*.apk 2>/dev/null | head -1 || true)
+            if [ -z "$src" ] || [ ! -f "$src" ]; then
+              echo "::error::No se encontro el APK de ${abi} en app/build/outputs/apk/full/release/"
               exit 1
             fi
             cp "$src" "release-assets/soncorder-${VERSION}-${abi}.apk"
