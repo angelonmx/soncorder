@@ -13,9 +13,9 @@ import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
 import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.ui.AppBarConfiguration
+import androidx.navigation.ui.setupActionBarWithNavController
 import androidx.navigation.ui.setupWithNavController
 import androidx.preference.PreferenceManager
-import com.google.android.material.navigation.NavigationBarView
 import dagger.hilt.android.AndroidEntryPoint
 import com.angelonmx.soncorder.common.ui.doOnApplyWindowInsets
 import com.angelonmx.soncorder.databinding.ActivityMainBinding
@@ -42,13 +42,14 @@ class MainActivity : AppCompatActivity() {
         applyWindowInsetsListener(binding.root)
 
         // todo: https://developer.android.com/guide/navigation/testing
-        val navView: NavigationBarView = binding.navView as NavigationBarView
+        setSupportActionBar(binding.toolbar)
+        binding.toolbar.setNavigationContentDescription(R.string.nav_open_drawer)
 
         val navHostFragment = binding.navHostFragmentActivityMain
             .getFragment<NavHostFragment>()
         val navController = navHostFragment.navController
-        // Passing each menu ID as a set of Ids because each
-        // menu should be considered as top level destinations.
+
+        // Cada seccion es un destino de primer nivel del panel lateral
         val appBarConfiguration = AppBarConfiguration(
             setOf(
                 R.id.navigation_record,
@@ -56,10 +57,12 @@ class MainActivity : AppCompatActivity() {
                 R.id.navigation_profiles,
                 R.id.navigation_settings,
                 R.id.navigation_about,
-            )
+            ),
+            binding.drawerLayout,
         )
-        // setupActionBarWithNavController(navController, appBarConfiguration)
-        navView.setupWithNavController(navController)
+
+        setupActionBarWithNavController(navController, appBarConfiguration)
+        binding.navView.setupWithNavController(navController)
 
         PreferenceManager.setDefaultValues(this, R.xml.preferences, false)
     }

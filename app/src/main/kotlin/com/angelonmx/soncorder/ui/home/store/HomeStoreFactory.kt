@@ -118,9 +118,6 @@ class HomeStoreFactory @Inject constructor(
                      }
                 }
 
-                is Intent.OpenAudioSettings -> {
-                    publish(Label.OpenAudioSettings)
-                }
             }
         }
 

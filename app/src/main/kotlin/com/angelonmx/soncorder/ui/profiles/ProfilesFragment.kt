@@ -51,6 +51,19 @@ class ProfilesFragment : Fragment() {
 
     private val adapter = ProfilesAdapter()
 
+    private var allProfiles: List<RecordingProfile> = emptyList()
+    private var query: String = ""
+
+    private fun show(list: List<RecordingProfile>) {
+        val visible = if (query.isBlank()) {
+            list
+        } else {
+            list.filter { it.name.contains(query, ignoreCase = true) }
+        }
+        adapter.submit(visible)
+        binding.profilesEmpty.visibility = if (visible.isEmpty()) View.VISIBLE else View.GONE
+    }
+
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
@@ -73,12 +86,20 @@ class ProfilesFragment : Fragment() {
             )
         }
 
+        binding.profilesSearchInput.addTextChangedListener(object : android.text.TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) = Unit
+            override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) = Unit
+            override fun afterTextChanged(s: android.text.Editable?) {
+                query = s?.toString().orEmpty().trim()
+                show(allProfiles)
+            }
+        })
+
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 profiles.profiles.collect { list ->
-                    adapter.submit(list)
-                    binding.profilesEmpty.visibility =
-                        if (list.isEmpty()) View.VISIBLE else View.GONE
+                    allProfiles = list
+                    show(list)
                 }
             }
         }

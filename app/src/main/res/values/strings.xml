@@ -179,4 +179,35 @@
     <string name="about_license_text">GNU General Public License, versión 3. Puedes usar, estudiar, modificar y redistribuir esta app siempre que la versión que distribuyas siga siendo libre y con el mismo código disponible.</string>
     <string name="recording_row_duration">Duración %1$s</string>
     <string name="recording_row_size">Tamaño %1$s</string>
+
+    <!-- Selector de carpeta -->
+    <string name="folder_picker_title">Elegir carpeta</string>
+    <string name="folder_picker_current">Carpeta actual: %1$s</string>
+    <string name="folder_picker_list_desc">Carpetas disponibles</string>
+    <string name="folder_picker_select">Seleccionar</string>
+    <string name="folder_picker_up">Subir a la carpeta anterior</string>
+    <string name="folder_picker_up_desc">Subir un nivel</string>
+    <string name="folder_picker_new_here">Nueva carpeta aquí</string>
+    <string name="folder_picker_new_here_desc">Crear una carpeta dentro de la carpeta actual</string>
+    <string name="folder_picker_new_inside">Nueva carpeta dentro de %1$s</string>
+    <string name="folder_picker_enter_desc">Abrir la carpeta %1$s</string>
+    <string name="start_dialog_folder_change">Cambiar</string>
+    <string name="recordings_location_title">Ubicación de las grabaciones</string>
+    <string name="recordings_location_summary">%1$s</string>
+    <string name="recordings_location_copied">Ruta copiada</string>
+    <string name="folders_location_header">Se guardan en %1$s</string>
+    <string name="prefs_files_category">Archivos</string>
+    <string name="prefs_import_audio_file">Importar un archivo de audio</string>
+    <string name="prefs_import_audio_file_summary">Copia un audio de otra app a tus grabaciones</string>
+    <string name="recordings_location_relative">Recordings/SonCorder</string>
+    <string name="nav_open_drawer">Abrir panel de navegación</string>
+    <string name="search_hint">Buscar</string>
+    <string name="folder_detail_list_desc">Subcarpetas y grabaciones</string>
+    <string name="entry_options_desc">Opciones</string>
+    <string name="entry_options_desc_for">Opciones de %1$s</string>
+    <string name="recording_entry_subtitle">%1$s, en %2$s</string>
+    <string name="player_play">Reproducir</string>
+    <string name="player_pause">Pausar</string>
+    <string name="player_stop">Detener la reproducción</string>
+    <string name="player_now_playing">Reproduciendo %1$s</string>
 </resources>

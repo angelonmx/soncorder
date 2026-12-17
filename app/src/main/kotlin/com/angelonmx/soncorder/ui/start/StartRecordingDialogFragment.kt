@@ -45,15 +45,18 @@ class StartRecordingDialogFragment : DialogFragment() {
 
     private lateinit var binding: DialogStartRecordingBinding
     private var profileList: List<RecordingProfile> = emptyList()
-    private var folderList: List<String> = emptyList()
+
+    /** Carpeta elegida con el selector; "" es la raiz. */
+    private var selectedFolder: String = ""
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         binding = DialogStartRecordingBinding.inflate(LayoutInflater.from(requireContext()))
 
         profileList = profiles.profiles.value.ifEmpty { RecordingProfile.defaults() }
-        folderList = listOf("") + folders.folders.value
 
-        setupFolderDropdown()
+        updateFolderButton()
+        binding.folderButton.setOnClickListener { openFolderPicker() }
+
         setupProfileDropdown()
 
         val selected = profiles.selectedProfile() ?: profileList.first()
@@ -69,17 +72,27 @@ class StartRecordingDialogFragment : DialogFragment() {
             .create()
     }
 
-    private fun setupFolderDropdown() {
-        val labels = folderList.map { if (it.isBlank()) getString(R.string.start_dialog_folder_root) else it }
-        binding.folderInput.setAdapter(
-            ArrayAdapter(requireContext(), android.R.layout.simple_list_item_1, labels)
+    private fun folderLabel(path: String): String =
+        if (path.isBlank()) getString(R.string.start_dialog_folder_root) else path
+
+    private fun updateFolderButton() {
+        binding.folderButton.text = getString(
+            R.string.start_dialog_folder_selected, folderLabel(selectedFolder)
         )
-        binding.folderInput.setText(labels.first(), false)
-        binding.folderInput.setOnItemClickListener { _, _, position, _ ->
-            binding.folderInput.contentDescription = getString(
-                R.string.start_dialog_folder_selected, labels[position]
-            )
+        binding.folderButton.contentDescription = getString(
+            R.string.start_dialog_folder_selected, folderLabel(selectedFolder)
+        )
+    }
+
+    /** Abre el navegador de carpetas; al elegir, se queda con esa carpeta. */
+    private fun openFolderPicker() {
+        val picker = FolderPickerDialogFragment()
+        picker.initialFolder = selectedFolder
+        picker.onFolderSelected = { path ->
+            selectedFolder = path
+            updateFolderButton()
         }
+        picker.show(parentFragmentManager, "folder_picker")
     }
 
     private fun setupProfileDropdown() {
@@ -135,11 +148,6 @@ class StartRecordingDialogFragment : DialogFragment() {
 
     private fun confirm() {
         val name = binding.nameInput.text?.toString()?.trim().orEmpty()
-        val folderIndex = folderList.indexOf(
-            binding.folderInput.text?.toString()?.let { text ->
-                if (text == getString(R.string.start_dialog_folder_root)) "" else text
-            }
-        ).coerceAtLeast(0)
 
         val selectedProfile = profiles.selectedProfile()
             ?: profileList.firstOrNull()
@@ -147,7 +155,7 @@ class StartRecordingDialogFragment : DialogFragment() {
 
         val choice = Choice(
             name = name.ifBlank { null },
-            folder = folderList.getOrElse(folderIndex) { "" },
+            folder = selectedFolder,
             profile = selectedProfile,
         )
 

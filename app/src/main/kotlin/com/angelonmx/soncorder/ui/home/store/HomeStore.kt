@@ -25,15 +25,11 @@ interface HomeStore : Store<Intent, State, Label> {
 
         data object StopRecording : Intent
 
-        data object OpenAudioSettings : Intent
-
     }
 
     sealed interface Label {
 
         data object CheckRecordingPermissions : Label
-
-        data object OpenAudioSettings : Label
 
         data class NotifyRecordingDone(
             val result: Uri,

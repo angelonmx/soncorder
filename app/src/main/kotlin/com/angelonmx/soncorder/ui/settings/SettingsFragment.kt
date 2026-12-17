@@ -202,26 +202,27 @@ class SettingsFragment : PreferenceFragmentCompat() {
                 true
             }
 
-            if (BuildConfig.FLAVOR == "full") {
-                /*Preference(requireContext()).apply {
-                title = "View installed plugins"
-                setOnPreferenceClickListener { _ ->
-                    findNavController().navigate(
-                        SettingsFragmentDirections.actionNavSettingsToPluginsList()
+            findPreference<Preference>("import_audio_file")?.setOnPreferenceClickListener {
+                importHandler.launchImport()
+                true
+            }
+
+            findPreference<Preference>("recordings_location")?.apply {
+                val path = com.angelonmx.soncorder.recording.StoragePaths.baseRelativePath
+                    .trimEnd('/')
+                summary = path
+                setOnPreferenceClickListener {
+                    val clipboard = requireContext()
+                        .getSystemService(android.content.ClipboardManager::class.java)
+                    clipboard?.setPrimaryClip(
+                        android.content.ClipData.newPlainText(
+                            getString(R.string.recordings_location_title),
+                            path,
+                        )
                     )
+                    toast(getString(R.string.recordings_location_copied))
                     true
                 }
-                preferenceScreen.addPreference(this)
-            }*/
-                Preference(requireContext()).apply {
-                    title = "Import file"
-                    setOnPreferenceClickListener { _ ->
-                        importHandler.launchImport()
-                        true
-                    }
-                    preferenceScreen.addPreference(this)
-                }
-
             }
         }
     }

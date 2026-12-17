@@ -13,7 +13,6 @@ import com.arkivanov.mvikotlin.core.utils.diff
 import com.arkivanov.mvikotlin.core.view.BaseMviView
 import com.arkivanov.mvikotlin.core.view.ViewRenderer
 import com.angelonmx.soncorder.R
-import com.angelonmx.soncorder.audio_config.ui.AudioSettingsBottomSheet
 import com.angelonmx.soncorder.data.recorder.RecorderService
 import com.angelonmx.soncorder.databinding.FragmentHomeBinding
 import com.angelonmx.soncorder.ui.home.RecPauseBtnState
@@ -49,9 +48,6 @@ class HomeViewImpl(
             recordButton.setOnClickListener {
                 dispatch(Intent.ToggleRecPause)
             }
-            audioSettingsButton.setOnClickListener {
-                dispatch(Intent.OpenAudioSettings)
-            }
         }
     }
 
@@ -59,10 +55,6 @@ class HomeViewImpl(
         get() = diff {
             diff(Model::isTimerVisible) {
                 binding.recTimer.isVisible = it
-            }
-
-            diff(Model::audioSettingsButtonVisible) {
-                binding.audioSettingsButton.isVisible = it
             }
 
             diff(Model::isRecPauseBtnVisible) {
@@ -95,11 +87,6 @@ class HomeViewImpl(
 
     override fun handleLabel(label: Label) {
         when (label) {
-            is Label.OpenAudioSettings -> {
-                val sheet = AudioSettingsBottomSheet()
-                sheet.show(fragment.childFragmentManager, AudioSettingsBottomSheet.TAG)
-            }
-
             is Label.CheckRecordingPermissions -> {
                 fragment.viewLifecycleOwner.lifecycleScope.launch {
                     val permissionGranted = permissionManager

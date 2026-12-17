@@ -18,7 +18,6 @@ import com.angelonmx.soncorder.databinding.FragmentFoldersBinding
 import com.angelonmx.soncorder.databinding.ItemFolderBinding
 import com.angelonmx.soncorder.domain.recordings_list.Recording
 import com.angelonmx.soncorder.folders.FoldersRepository
-import com.angelonmx.soncorder.ui.recordings_list.view.RecordingsListFragment
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
@@ -45,6 +44,7 @@ class FoldersFragment : Fragment() {
     private val adapter = FoldersAdapter()
 
     private var recordings: List<Recording> = emptyList()
+    private var query: String = ""
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -63,21 +63,47 @@ class FoldersFragment : Fragment() {
 
         binding.newFolderButton.setOnClickListener { askNewFolder() }
 
+        binding.foldersLocationHeader.text = getString(
+            R.string.folders_location_header,
+            com.angelonmx.soncorder.recording.StoragePaths.baseRelativePath.trimEnd('/'),
+        )
+
+        binding.foldersSearchInput.addTextChangedListener(object : android.text.TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) = Unit
+            override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) = Unit
+            override fun afterTextChanged(s: android.text.Editable?) {
+                query = s?.toString().orEmpty().trim()
+                adapter.submit(if (query.isBlank()) buildEntries() else searchResults())
+            }
+        })
+
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch {
                     recordingsRepository.recordings.collect { list ->
                         recordings = list
                         folders.remember(list.map { it.folder }.filter { it.isNotBlank() })
-                        adapter.submit(buildEntries())
+                        adapter.submit(if (query.isBlank()) buildEntries() else searchResults())
                     }
                 }
                 launch {
-                    folders.folders.collect { adapter.submit(buildEntries()) }
+                    folders.folders.collect {
+                        adapter.submit(if (query.isBlank()) buildEntries() else searchResults())
+                    }
                 }
             }
         }
     }
+
+    /**
+     * Resultados del buscador: grabaciones de todas las carpetas, con el
+     * nombre de su carpeta para saber de donde salieron.
+     */
+    private fun searchResults(): List<String> =
+        recordings
+            .filter { it.name.contains(query, ignoreCase = true) }
+            .sortedByDescending { it.dateTaken }
+            .map { it.folder.ifBlank { ROOT_FOLDER } }
 
     /** La raiz siempre aparece, aunque este vacia. */
     private fun buildEntries(): List<String> =
@@ -160,10 +186,9 @@ class FoldersFragment : Fragment() {
 
     private fun open(folder: String) {
         findNavController().navigate(
-            R.id.folder_recordings,
+            R.id.folder_detail,
             Bundle().apply {
-                // "" = raiz (grabaciones sin carpeta); nunca null, que significa todas
-                putString(RecordingsListFragment.ARG_FOLDER, if (folder == ROOT_FOLDER) "" else folder)
+                putString(FolderDetailFragment.ARG_FOLDER, if (folder == ROOT_FOLDER) "" else folder)
             },
         )
     }

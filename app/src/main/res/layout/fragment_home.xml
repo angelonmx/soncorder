@@ -40,26 +40,6 @@
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/audioSettingsButton"
-            style="?attr/materialIconButtonOutlinedStyle"
-            android:layout_width="72dp"
-
-            android:layout_height="72dp"
-            android:layout_marginEnd="@dimen/margin_normal"
-
-            android:layout_marginBottom="@dimen/margin_large"
-            android:contentDescription="@string/btn_audio_settings_desc"
-            app:icon="@drawable/ic_settings"
-
-            app:iconGravity="textStart"
-            app:iconTint="?colorOnBackground"
-
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toStartOf="@id/recordButton"
-
-            app:shapeAppearance="?attr/shapeAppearanceCornerMedium"
-            app:strokeWidth="0dp" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/recordButton"

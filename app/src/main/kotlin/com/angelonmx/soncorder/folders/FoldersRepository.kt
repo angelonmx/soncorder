@@ -11,9 +11,9 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * Carpetas de grabaciones. El nombre se guarda aqui para que una carpeta
- * vacia siga existiendo; los archivos viven en MediaStore dentro de
- * Recordings/SonCorder/<carpeta>/.
+ * Carpetas de grabaciones, con subcarpetas. Cada carpeta es una ruta relativa
+ * dentro de Recordings/SonCorder/, por ejemplo "Cantos" o "Cantos/Pruebas".
+ * Los nombres se guardan aqui para que una carpeta vacia siga existiendo.
  */
 @Singleton
 class FoldersRepository @Inject constructor(
@@ -25,46 +25,81 @@ class FoldersRepository @Inject constructor(
     private val _folders = MutableStateFlow(load())
     val folders: StateFlow<List<String>> = _folders.asStateFlow()
 
-    /** Devuelve null si se creo, o el mensaje de error si no. */
-    fun create(rawName: String): String? {
+    /** Carpetas dentro de [parent]. La raiz es la cadena vacia. */
+    fun childrenOf(parent: String): List<String> {
+        val prefix = parent.trim('/')
+        return _folders.value.filter { path ->
+            if (prefix.isEmpty()) !path.contains('/')
+            else path.startsWith("$prefix/") && !path.removePrefix("$prefix/").contains('/')
+        }
+    }
+
+    fun hasChildren(path: String): Boolean = childrenOf(path).isNotEmpty()
+
+    /** Crea una carpeta dentro de [parent]. Devuelve null si se creo, o el error. */
+    fun create(parent: String, rawName: String): String? {
         val name = rawName.trim()
-        if (!StoragePaths.isValidFolderName(name)) {
-            return "Nombre de carpeta no valido"
-        }
-        if (_folders.value.any { it.equals(name, ignoreCase = true) }) {
+        if (!StoragePaths.isValidFolderName(name)) return "Nombre de carpeta no válido"
+
+        val path = join(parent, name)
+        if (_folders.value.any { it.equals(path, ignoreCase = true) }) {
             return "Ya existe una carpeta con ese nombre"
         }
-        update(_folders.value + name)
+        update(_folders.value + path)
         return null
     }
 
-    fun rename(oldName: String, rawNewName: String): String? {
+    /** Crea una carpeta en la raiz. */
+    fun create(rawName: String): String? = create("", rawName)
+
+    fun rename(path: String, rawNewName: String): String? {
         val newName = rawNewName.trim()
-        if (!StoragePaths.isValidFolderName(newName)) return "Nombre de carpeta no valido"
-        if (_folders.value.none { it == oldName }) return "La carpeta no existe"
-        if (_folders.value.any { it.equals(newName, ignoreCase = true) && it != oldName }) {
+        if (!StoragePaths.isValidFolderName(newName)) return "Nombre de carpeta no válido"
+        if (_folders.value.none { it == path }) return "La carpeta no existe"
+
+        val parent = path.substringBeforeLast('/', "")
+        val newPath = join(parent, newName)
+        if (newPath != path && _folders.value.any { it.equals(newPath, ignoreCase = true) }) {
             return "Ya existe una carpeta con ese nombre"
         }
-        update(_folders.value.map { if (it == oldName) newName else it })
+
+        // renombra tambien las subcarpetas
+        update(
+            _folders.value.map { existing ->
+                when {
+                    existing == path -> newPath
+                    existing.startsWith("$path/") -> newPath + existing.removePrefix(path)
+                    else -> existing
+                }
+            }
+        )
         return null
     }
 
-    fun delete(name: String) {
-        update(_folders.value - name)
+    fun delete(path: String) {
+        update(_folders.value.filterNot { it == path || it.startsWith("$path/") })
     }
 
-    fun exists(name: String): Boolean =
-        _folders.value.any { it.equals(name, ignoreCase = true) }
+    fun exists(path: String): Boolean =
+        path.isBlank() || _folders.value.any { it.equals(path, ignoreCase = true) }
 
     /** Registra carpetas que aparecieron en las grabaciones (por si se borro el registro). */
-    fun remember(names: Collection<String>) {
-        val missing = names.filter { it.isNotBlank() && !exists(it) }
+    fun remember(paths: Collection<String>) {
+        val missing = paths.filter { it.isNotBlank() && !exists(it) }
         if (missing.isEmpty()) return
         update(_folders.value + missing)
     }
 
+    private fun join(parent: String, name: String): String {
+        val cleanParent = parent.trim('/')
+        return if (cleanParent.isEmpty()) name else "$cleanParent/$name"
+    }
+
     private fun update(newFolders: List<String>) {
-        val clean = newFolders.map { it.trim() }.filter { it.isNotEmpty() }.distinct().sorted()
+        val clean = newFolders.map { it.trim('/') }
+            .filter { it.isNotEmpty() }
+            .distinct()
+            .sorted()
         _folders.value = clean
         prefs.edit().putString(KEY_FOLDERS, JSONArray(clean).toString()).apply()
     }

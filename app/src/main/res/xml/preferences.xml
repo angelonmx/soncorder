@@ -24,6 +24,22 @@
     </PreferenceCategory>
 
     <PreferenceCategory
+        app:key="files_category"
+        app:title="@string/prefs_files_category">
+
+        <Preference
+            app:key="recordings_location"
+            app:title="@string/recordings_location_title"
+            app:summary="@string/recordings_location_relative" />
+
+        <Preference
+            app:key="import_audio_file"
+            app:title="@string/prefs_import_audio_file"
+            app:summary="@string/prefs_import_audio_file_summary" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory
         app:key="profiles_category"
         app:title="@string/prefs_profiles_category">
 
