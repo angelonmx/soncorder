@@ -8,6 +8,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import com.angelonmx.soncorder.data.recordings_list.RecordingsListRepository
 import com.angelonmx.soncorder.recording.RecordingSetup
 import com.angelonmx.soncorder.entities.audio_settings.Container
+import com.angelonmx.soncorder.entities.audio_settings.ContainerId
 import com.angelonmx.soncorder.recorder.domain.recorder.OutputFile
 import com.angelonmx.soncorder.recorder.domain.recorder.OutputFileFactory
 import java.text.SimpleDateFormat
@@ -32,8 +33,12 @@ class OutputFileImpl(
 
     private val folder: String = setup.folder
 
+    // El nombre lleva su extension puesta: si se deja a MediaStore, en algunos
+    // telefonos (Samsung) un audio/mp4 puede salir con extension que no toca.
     // http://androidxref.com/4.4.4_r1/xref/frameworks/base/media/java/android/media/MediaFile.java#174
-    val fileUri = repo.createRecordingFile(fileName, format.mimeType, folder)
+    val fileUri = repo.createRecordingFile(
+        "$fileName.${extensionFor(format)}", format.mimeType, folder,
+    )
 
     lateinit var descriptor: ParcelFileDescriptor
 
@@ -72,6 +77,16 @@ class OutputFileImpl(
             put(MediaStore.MediaColumns.MIME_TYPE, "audio/x-wav")
         }
         runCatching { context.contentResolver.update(fileUri, values, null, null) }
+    }
+
+    private fun extensionFor(format: Container): String = when (format.id) {
+        ContainerId.WAV -> "wav"
+        ContainerId.MP3 -> "mp3"
+        ContainerId.OGG -> "ogg"
+        ContainerId.MPEG4 -> "m4a"
+        ContainerId.AAC_ADTS -> "aac"
+        ContainerId.THREE_GPP -> "3gp"
+        ContainerId.AMR_NB, ContainerId.AMR_WB -> "amr"
     }
 
     private fun sanitizeFileName(raw: String): String =

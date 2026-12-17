@@ -33,7 +33,8 @@ class AudioRecorderFactoryImpl @Inject constructor(
         file: OutputFile,
     ): AudioRecorder {
         // todo pass here so that it doesn't get changed between file creation and now
-        val settingsState = settings.state.value
+        // lectura fresca, igual que al crear el archivo
+        val settingsState = settings.currentSettings()
         val fileFormat = settingsState.outputFormat
 
         // todo: do something about this

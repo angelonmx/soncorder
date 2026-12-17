@@ -115,8 +115,12 @@ class RecordingsDataSourceAndroid5to9 @Inject constructor(
                 Environment.getExternalStorageDirectory().absolutePath + "/Music/" +
                     StoragePaths.appFolder + "/" +
                     (if (folder.isBlank()) "" else folder.trim().trim('/') + "/")
-            val fullFileName =
-                "$name.${MimeTypeMap.getSingleton().getExtensionFromMimeType(mimeType)}"
+            val extension = MimeTypeMap.getSingleton().getExtensionFromMimeType(mimeType)
+            val fullFileName = if (name.endsWith(".$extension", ignoreCase = true)) {
+                name
+            } else {
+                "$name.$extension"
+            }
             put(
                 MediaStore.MediaColumns.DATA,
                 folderPath + fullFileName

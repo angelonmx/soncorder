@@ -32,6 +32,9 @@ internal class AudioConfigRepositoryImpl @Inject constructor(
         sanitizeSettings(dataSource.getCurrentSettingsState())
     )
 
+    override fun currentSettings(): SettingsState<*> =
+        sanitizeSettings(dataSource.getCurrentSettingsState())
+
     override fun setAudioSource(value: Int) {
         sanitizeAndWriteSettings(state.value, audioSource = value)
     }

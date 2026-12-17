@@ -68,6 +68,8 @@ class RecordAudioUseCaseTest {
         val settingsProvider = object : AudioConfigReadRepository {
             override val state: StateFlow<SettingsState<*>>
                 get() = MutableStateFlow(fakeAudioSettings)
+
+            override fun currentSettings(): SettingsState<*> = fakeAudioSettings
         }
 
         val observer = object : SystemEventObserver {

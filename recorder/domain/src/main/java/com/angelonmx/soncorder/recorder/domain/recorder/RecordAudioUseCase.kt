@@ -107,7 +107,9 @@ class RecordAudioUseCase @Inject constructor(
 
         // todo: this is what has to be lifted out. how do we
         //  stop depending on the
-        val fileFormat = settings.state.value.outputFormat
+        // lectura fresca: el perfil que se acaba de aplicar ya esta guardado
+        // aunque el flujo todavia no se haya actualizado
+        val fileFormat = settings.currentSettings().outputFormat
 
         file = outputFileFactory.create(
             namePattern = "yyyy-MM-dd-HH-mm-ss",
