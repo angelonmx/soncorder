@@ -1,44 +1,57 @@
-# Notas de desarrollo de SonCorder
+# SonCorder: notas de desarrollo
 
 Fork de [RecordingStudio](https://github.com/Leonidius20/RecordingStudio) de Leonidius20, GPL-3.0.
+App de Ángel (angelonmx).
 
-## Estado
+## Identidad
 
-Hecho:
-- `branding.properties` en la raíz: nombre, applicationId, prefijo de formatos y
-  extensiones (.scbk copia completa, .scp perfil). Es el ÚNICO archivo que hay que
-  tocar para renombrar la app.
-- `app/build.gradle.kts` lee ese archivo: applicationId, app_name, app_name_short,
-  BuildConfig.BRAND_FILE_PREFIX / BRAND_BACKUP_EXTENSION / BRAND_PROFILE_EXTENSION.
-- `app/src/main/res/values/strings.xml` traducido al español (44 cadenas).
-- Compila: `:app:assembleFullDebug`, APK en `app/build/outputs/apk/full/debug/`.
+Todo se cambia en `branding.properties` (raíz del proyecto): nombre visible, applicationId,
+nombre de la carpeta dentro de Recordings/, prefijo de formatos y extensiones (.scbk copia
+completa, .scp perfil). El build genera además BuildConfig.BRAND_APP_FOLDER,
+BRAND_FILE_PREFIX, BRAND_BACKUP_EXTENSION y BRAND_PROFILE_EXTENSION.
 
-Pendiente, en orden:
-1. Renombrar el paquete del código `com.angelonmx.soncorder` a
-   `com.angelonmx.soncorder` (namespace en los 11 módulos + 537 archivos).
-2. Navegación con secciones: Grabación, Carpetas, Perfiles, Ajustes, Acerca de.
-3. Carpetas: subcarpetas de `Recordings/SonCorder/` en MediaStore; diálogo al
-   iniciar la grabación con nombre, carpeta y perfil.
-4. Perfiles: modelo, 4 predefinidos, editor con efectos desplegables en la misma
-   pantalla (sin botón de "ajustar", sin ajustes globales), acciones Duplicar,
-   Copiar al portapapeles, Editar, Eliminar, Compartir, Cancelar.
-5. Efectos: ecualizador y limitador en vivo sobre la ruta PCM/WAV
-   (`PcmAudioRecorder`), que es la única ruta donde se puede procesar audio.
-   En formatos comprimidos (MediaRecorder) no hay dónde insertar DSP.
-6. Exportar/importar solo perfiles (.scp) y copia de seguridad completa (.scbk,
-   con ajustes y nombres de carpetas).
-7. Repaso de TalkBack: etiquetas en lista y reproductor, descripción combinada
-   por fila, sin controles mudos ni gestos crudos.
+Para renombrar también el paquete del código hay que cambiar `namespace` en los
+`build.gradle.kts` de los módulos y las declaraciones `package` (hoy `com.angelonmx.soncorder`).
 
-## Entorno de compilación
+## Qué hay hecho
 
-- JDK 21, SDK Android 37 (`platforms;android-37.0`), build-tools 37.0.0,
-  NDK 26.1.10909125, CMake 3.22.1 (Ninja viene dentro).
-- `gradle.properties` ajustado a `-Xmx1400m` y `org.gradle.parallel=false` para
-  máquinas con poca memoria; en la de Ángel se puede subir.
-- `local.properties` con `sdk.dir` no se versiona.
+- Español completo en la interfaz.
+- Motor de efectos propio en `audio/effects/`: ecualizador de 8 bandas (biquads RBJ) y
+  limitador de picos, con pruebas unitarias (`EffectChainTest`, 5 pruebas).
+- Perfiles en `profiles/`: modelo, JSON, repositorio con los cuatro de fábrica, editor con
+  interruptor por efecto y ajustes desplegados en la misma pantalla, y acciones duplicar,
+  copiar al portapapeles, editar, eliminar, compartir y cancelar.
+- Carpetas en `folders/`: nombre persistente y archivos en MediaStore bajo
+  `Recordings/SonCorder/<carpeta>/`.
+- Diálogo de inicio (`ui/start/`): nombre, carpeta y perfil antes de grabar.
+- Navegación de cinco secciones: Grabación, Carpetas, Perfiles, Ajustes, Acerca de.
+- Copia de seguridad (`backup/BackupManager`): exportar e importar perfiles (.scp) y copia
+  completa (.scbk) desde Ajustes, en dos secciones separadas.
+- Efectos en vivo en la ruta PCM/WAV (`PcmAudioRecorder`) y procesado al terminar para
+  formatos comprimidos (`CompressedAudioPostProcessor`, decodifica, procesa y recomprime;
+  si falla, deja el archivo original).
+- Accesibilidad: filas de grabaciones con descripción combinada, perfiles y carpetas con
+  descripción y botón de opciones etiquetado, controles del editor con nombre y valor.
 
-## Nota de accesibilidad
+## Compilar
 
-Cada control nuevo debe llevar etiqueta, valor actual y acción para TalkBack.
-Nada de gestos crudos sin acción alternativa.
+```
+export JAVA_HOME=/ruta/jdk21 ANDROID_HOME=/ruta/android-sdk
+./gradlew :app:assembleFullDebug              # APK de desarrollo, todas las ABI
+./gradlew :app:assembleFullPrueba -Psoncorder.abiFilter=arm64-v8a \
+    -Psoncorder.compressNativeLibs=true       # APK de prueba, firmado con debug, arm64
+./gradlew :app:testFullDebugUnitTest          # pruebas unitarias
+```
+
+Necesita JDK 21, SDK de Android 37, NDK 26.1.10909125 y CMake 3.22.1 (Ninja viene dentro).
+
+`gradle.properties` está con poca memoria (1250 MB) porque el entorno de compilación tiene 2 GB;
+en una máquina normal se puede subir a 3 GB.
+
+## Pendiente
+
+- Probar en el teléfono: grabación en WAV con "sin procesar", diálogo de inicio, procesado
+  posterior en comprimidos y repaso con TalkBack.
+- Subir targetSdk de 36 a 37 cuando la prueba en Android 17 salga bien.
+- Fijar versionName y versionCode propios (hoy vienen del autoversion del proyecto original).
+- Sustituir el enlace del repositorio de reportes de fallos por el del repositorio de SonCorder.
