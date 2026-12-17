@@ -9,6 +9,7 @@ import android.os.Environment
 import android.provider.MediaStore
 import dagger.hilt.android.qualifiers.ApplicationContext
 import com.angelonmx.soncorder.domain.recordings_list.Recording
+import com.angelonmx.soncorder.recording.StoragePaths
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
@@ -32,13 +33,15 @@ class RecordingsDataSourceAndroid10And11 @Inject constructor(
             MediaStore.Audio.Media.SIZE,
             dateColumn,
             MediaStore.Audio.Media.MIME_TYPE,
+            MediaStore.Audio.Media.DATA,
         )
 
         // todo: understand why it doesn't work when we use RELATIVE_PATH Music/RecordingStudio here
         //  even though RELATIVE_PATH is already added in Android 10 and insertion works fine
         val selection = "${MediaStore.Audio.Media.DATA} LIKE ?"
         val selectionArgs = arrayOf(
-            Environment.getExternalStorageDirectory().absolutePath + "/Music/RecordingStudio/" + "%",
+            Environment.getExternalStorageDirectory().absolutePath + "/Music/" +
+                StoragePaths.appFolder + "/" + "%",
         )
 
         // sort by date descending
@@ -70,6 +73,7 @@ class RecordingsDataSourceAndroid10And11 @Inject constructor(
             val sizeColumn = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.SIZE)
             val dateTakenColumn = cursor.getColumnIndexOrThrow(dateColumn)
             val mimeTypeColumn = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.MIME_TYPE)
+            val dataColumn = cursor.getColumnIndex(MediaStore.Audio.Media.DATA)
 
             while (cursor.moveToNext()) {
                 // Get values of columns for a given video.
@@ -87,7 +91,13 @@ class RecordingsDataSourceAndroid10And11 @Inject constructor(
 
                 // Stores column values and the contentUri in a local object
                 // that represents the media file.
-                recordings.add(Recording(id, contentUri, name, duration, size, dateTaken, mimeType))
+                val folder = if (dataColumn >= 0) {
+                    folderFromFilePath(cursor.getString(dataColumn))
+                } else ""
+
+                recordings.add(
+                    Recording(id, contentUri, name, duration, size, dateTaken, mimeType, folder)
+                )
             }
 
         }
@@ -95,13 +105,16 @@ class RecordingsDataSourceAndroid10And11 @Inject constructor(
         return@withContext recordings
     }
 
-    override fun createRecordingFile(name: String, mimeType: String): Uri {
+    override fun createRecordingFile(name: String, mimeType: String, folder: String): Uri {
         val resolver = context.contentResolver
         val contentValues = ContentValues().apply {
             put(MediaStore.MediaColumns.DISPLAY_NAME, name)
             put(MediaStore.MediaColumns.MIME_TYPE, mimeType)
 
-            put(MediaStore.MediaColumns.RELATIVE_PATH, "Music/RecordingStudio")
+            put(
+                MediaStore.MediaColumns.RELATIVE_PATH,
+                "Music/" + StoragePaths.appFolder + "/" + folder.trim().trim('/'),
+            )
         }
 
         val uri =
@@ -112,5 +125,13 @@ class RecordingsDataSourceAndroid10And11 @Inject constructor(
         return uri!!
     }
 
+    private fun folderFromFilePath(path: String?): String {
+        if (path.isNullOrBlank()) return ""
+        val root = Environment.getExternalStorageDirectory().absolutePath +
+            "/Music/" + StoragePaths.appFolder + "/"
+        if (!path.startsWith(root)) return ""
+        val relative = path.removePrefix(root)
+        return relative.substringBeforeLast('/', "").trim('/')
+    }
 
 }

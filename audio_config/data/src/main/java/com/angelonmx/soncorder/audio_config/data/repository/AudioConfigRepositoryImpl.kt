@@ -84,6 +84,25 @@ internal class AudioConfigRepositoryImpl @Inject constructor(
         )
     }
 
+    override fun applyConfiguration(
+        audioSource: Int,
+        outputFormat: Container,
+        codec: Codec<*>,
+        channels: AudioChannels,
+        sampleRate: Int,
+        resolution: Resolution<*>,
+    ) {
+        sanitizeAndWriteSettings(
+            state.value,
+            audioSource = audioSource,
+            outputFormat = outputFormat,
+            encoder = codec,
+            numOfChannels = channels,
+            sampleRate = sampleRate,
+            resolution = resolution,
+        )
+    }
+
     private fun sanitizeAndWriteSettings(
         settings: SettingsState<*>,
         audioSource: Int = settings.audioSource,

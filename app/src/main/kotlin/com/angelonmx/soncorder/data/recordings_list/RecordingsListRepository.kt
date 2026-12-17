@@ -108,8 +108,8 @@ class RecordingsListRepository @Inject constructor(
         )
     }
 
-    fun createRecordingFile(name: String, mimeType: String): Uri {
-        return dataSource.createRecordingFile(name, mimeType)
+    fun createRecordingFile(name: String, mimeType: String, folder: String = ""): Uri {
+        return dataSource.createRecordingFile(name, mimeType, folder)
     }
 
 }

@@ -36,7 +36,7 @@ android {
         buildConfigField("String", "BRAND_FILE_PREFIX", "\"${brand("filePrefix", "SC")}\"")
         buildConfigField("String", "BRAND_BACKUP_EXTENSION", "\"${brand("backupExtension", "scbk")}\"")
         buildConfigField("String", "BRAND_PROFILE_EXTENSION", "\"${brand("profileExtension", "scp")}\"")
-        manifestPlaceholders["brandName"] = brand("appName", "SonCorder")
+        buildConfigField("String", "BRAND_APP_FOLDER", "\"${brand("appName", "SonCorder")}\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 

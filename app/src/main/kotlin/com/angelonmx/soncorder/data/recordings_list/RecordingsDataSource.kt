@@ -10,6 +10,6 @@ interface RecordingsDataSource {
 
     suspend fun getRecordings(): List<Recording>
 
-    fun createRecordingFile(name: String, mimeType: String): Uri
+    fun createRecordingFile(name: String, mimeType: String, folder: String): Uri
 
 }

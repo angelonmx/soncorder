@@ -6,6 +6,7 @@ import android.media.AudioRecord
 import android.media.MediaRecorder
 import android.os.Build
 import android.os.ParcelFileDescriptor
+import com.angelonmx.soncorder.audio.effects.EffectChain
 import com.angelonmx.soncorder.audio_config.data.valueForAudioRecordApi
 import com.angelonmx.soncorder.entities.audio_settings.AudioChannels
 import com.angelonmx.soncorder.audio_config.domain.impl.PcmBitDepthOption
@@ -41,6 +42,8 @@ class PcmAudioRecorder(
      */
     private val coroutineScope: CoroutineScope,
     private val cpuDispatcher: CoroutineDispatcher = Dispatchers.Default,
+    /** Efectos del perfil. Se aplican en vivo, antes de escribir a disco. */
+    private val effectChain: EffectChain? = null,
 ) : AudioRecorder {
 
     private lateinit var audioRecord: AudioRecord
@@ -62,6 +65,10 @@ class PcmAudioRecorder(
     private val isPausedState = MutableStateFlow(false)
 
     private val maxAmplitudeState = MutableStateFlow(0)
+
+    // buffers reutilizados para procesar sin asignar memoria en cada bloque
+    private var floatScratch = FloatArray(0)
+    private var shortScratch = ShortArray(0)
 
     private val maxAmplitudeExtractor = bitDepth.maxAmplitudeExtractorFactory()
 
@@ -125,6 +132,8 @@ class PcmAudioRecorder(
                 //val bb = buffer
                 buffer.limit(bytesRead)
 
+                applyEffects(buffer, bytesRead)
+
                 outStream.channel.write(buffer)
                 // outStream.write(readBytesAsArray)
                 bytesRecorded += bytesRead
@@ -153,6 +162,53 @@ class PcmAudioRecorder(
             outStream.close()
         }
 
+    }
+
+    /**
+     * Procesa el bloque leido con los efectos del perfil, en sitio dentro del
+     * mismo ByteBuffer, respetando la profundidad de bits configurada.
+     */
+    private fun applyEffects(buffer: ByteBuffer, bytesRead: Int) {
+        val chain = effectChain ?: return
+        if (chain.isEmpty || bytesRead <= 0) return
+
+        val channels = monoOrStereo.numberOfChannels()
+        val bytesPerSample = if (bitDepth.isFloat) 4 else 2
+        val samples = bytesRead / bytesPerSample
+        if (samples <= 0) return
+        val frames = samples / channels
+
+        if (floatScratch.size < samples) {
+            floatScratch = FloatArray(samples)
+            shortScratch = ShortArray(samples)
+        }
+
+        buffer.order(ByteOrder.LITTLE_ENDIAN)
+        buffer.position(0)
+
+        if (bitDepth.isFloat) {
+            val floatBuffer = buffer.asFloatBuffer()
+            floatBuffer.get(floatScratch, 0, samples)
+            chain.process(floatScratch, frames, channels)
+            floatBuffer.rewind()
+            floatBuffer.put(floatScratch, 0, samples)
+        } else {
+            val shortBuffer = buffer.asShortBuffer()
+            shortBuffer.get(shortScratch, 0, samples)
+            for (index in 0 until samples) {
+                floatScratch[index] = shortScratch[index] / 32768f
+            }
+            chain.process(floatScratch, frames, channels)
+            for (index in 0 until samples) {
+                shortScratch[index] =
+                    (floatScratch[index] * 32767f).toInt().coerceIn(-32768, 32767).toShort()
+            }
+            shortBuffer.rewind()
+            shortBuffer.put(shortScratch, 0, samples)
+        }
+
+        buffer.position(0)
+        buffer.limit(bytesRead)
     }
 
     override suspend fun stop() {

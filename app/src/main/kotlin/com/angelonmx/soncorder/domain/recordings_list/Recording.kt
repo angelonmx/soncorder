@@ -10,4 +10,6 @@ data class Recording(
     val size: Int,
     val dateTaken: Long,
     val mimeType: String,
+    /** Carpeta dentro de Recordings/SonCorder/. Cadena vacia = raiz. */
+    val folder: String = "",
 )
