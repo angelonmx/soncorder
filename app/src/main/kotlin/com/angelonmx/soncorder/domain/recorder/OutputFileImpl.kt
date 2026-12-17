@@ -37,12 +37,41 @@ class OutputFileImpl(
 
     lateinit var descriptor: ParcelFileDescriptor
 
+    private var closed = false
+
     override fun open() {
         descriptor = context.contentResolver.openFileDescriptor(fileUri, "rw")!!
+        closed = false
     }
 
     override fun close() {
-        descriptor.close()
+        if (!closed && ::descriptor.isInitialized) {
+            runCatching { descriptor.close() }
+            closed = true
+        }
+    }
+
+    /** Escribe el contenido final (ya codificado) en la grabacion de MediaStore. */
+    override fun writeFrom(source: java.io.File) {
+        close()
+        val output = context.contentResolver.openOutputStream(fileUri, "wt")
+            ?: error("No se pudo abrir la grabacion para escribir")
+        output.use { out ->
+            source.inputStream().use { input -> input.copyTo(out) }
+        }
+    }
+
+    /**
+     * Deja la grabacion como WAV. Se usa cuando el telefono no pudo codificar
+     * el formato pedido: preferimos guardar el audio que perderlo.
+     */
+    override fun switchToWav() {
+        close()
+        val values = ContentValues().apply {
+            put(MediaStore.MediaColumns.DISPLAY_NAME, "$fileName.wav")
+            put(MediaStore.MediaColumns.MIME_TYPE, "audio/x-wav")
+        }
+        runCatching { context.contentResolver.update(fileUri, values, null, null) }
     }
 
     private fun sanitizeFileName(raw: String): String =

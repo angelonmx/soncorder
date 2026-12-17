@@ -1,6 +1,11 @@
 package com.angelonmx.soncorder.domain.recorder
 
+import android.content.Context
+import dagger.hilt.android.qualifiers.ApplicationContext
+import com.angelonmx.soncorder.audio.encode.AudioFormatEncoder
 import com.angelonmx.soncorder.audio.effects.EffectChain
+import com.angelonmx.soncorder.data.recorder.EncodingAudioRecorder
+import com.angelonmx.soncorder.entities.audio_settings.ContainerId
 import com.angelonmx.soncorder.audio_config.domain.api.AudioConfigReadRepository
 import com.angelonmx.soncorder.audio_config.domain.impl.PcmBitDepthOption
 import com.angelonmx.soncorder.data.recorder.MediaRecorderWrapper
@@ -16,9 +21,11 @@ import java.io.IOException
 import javax.inject.Inject
 
 class AudioRecorderFactoryImpl @Inject constructor(
+    @param:ApplicationContext private val context: Context,
     private val settings: AudioConfigReadRepository, // todo maybe pass in method instead of injecting
     @param:Scope.App private val scope: CoroutineScope,
     private val setup: RecordingSetup,
+    private val formatEncoder: AudioFormatEncoder,
 ) : AudioRecorderFactory {
 
     @Throws(IOException::class)
@@ -32,13 +39,31 @@ class AudioRecorderFactoryImpl @Inject constructor(
         // todo: do something about this
         val file = file as OutputFileImpl
 
-        // todo: support for other codecs with bit depth, etc
-        //  or remove mediarecorderwrapper at all
-        return when(val resolution = settingsState.resolution) {
-            is Resolution.BitDepth -> {
-                val effects = EffectChain(setup.effects, settingsState.sampleRate)
-                    .takeIf { !it.isEmpty }
+        val resolution = settingsState.resolution
+        val effects = EffectChain(setup.effects, settingsState.sampleRate)
+            .takeIf { !it.isEmpty }
 
+        // MP3, M4A y OGG los codifica la app despues de grabar en PCM, asi que
+        // grabar nunca depende de si el MediaRecorder del telefono los acepta.
+        if (formatEncoder.handles(fileFormat.id)) {
+            val bitrate = (resolution as? Resolution.Bitrate)?.value?.toInt()
+            return EncodingAudioRecorder(
+                cacheDir = context.cacheDir,
+                outputFile = file,
+                container = fileFormat.id,
+                bitrateKbps = bitrate,
+                audioSource = settingsState.audioSource,
+                sampleRate = settingsState.sampleRate,
+                channels = settingsState.numOfChannels,
+                bitDepth = PcmBitDepthOption.PCM_16BIT_INT,
+                scope = scope,
+                effectChain = effects,
+                encoder = formatEncoder,
+            )
+        }
+
+        return when(resolution) {
+            is Resolution.BitDepth -> {
                 PcmAudioRecorder(
                     descriptor = file.descriptor,
                     audioSource = settingsState.audioSource,

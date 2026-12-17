@@ -7,6 +7,7 @@ enum class ContainerId {
     AMR_NB,
     AMR_WB,
     OGG,
+    MP3,
     WAV,
     ;
 }

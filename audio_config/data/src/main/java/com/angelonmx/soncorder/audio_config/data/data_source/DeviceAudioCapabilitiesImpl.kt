@@ -42,6 +42,19 @@ class DeviceAudioCapabilitiesImpl @Inject constructor(
             null
         }) ?: sortedSetOf(8000, 11025, 12000, 16000, 22050, 24000, 32000, 44100, 48000)
 
+    /**
+     * Pregunta al sistema si hay un codificador para ese tipo de audio. Antes
+     * solo se miraban las frecuencias de muestreo, y por eso se ofrecian
+     * formatos que el telefono no sabia grabar.
+     */
+    private fun hasEncoder(mime: String): Boolean = runCatching {
+        android.media.MediaCodecList(android.media.MediaCodecList.REGULAR_CODECS)
+            .codecInfos
+            .any { info ->
+                info.isEncoder && info.supportedTypes.any { it.equals(mime, ignoreCase = true) }
+            }
+    }.getOrDefault(false)
+
     override val codecs = buildList {
         fun addIfHasSupportedSampleRates(codec: Codec<*>) {
             val modified = codec.copy(
@@ -85,7 +98,7 @@ class DeviceAudioCapabilitiesImpl @Inject constructor(
         )
 
         // todo: vbr, cbr, etc?
-        addIfHasSupportedSampleRates(
+        if (hasEncoder("audio/mp4a-latm")) addIfHasSupportedSampleRates(
             Codec(
                 id = CodecId.AAC,
                 MediaRecorder.AudioEncoder.AAC,
@@ -106,7 +119,7 @@ class DeviceAudioCapabilitiesImpl @Inject constructor(
             )
         )
 
-        addIfHasSupportedSampleRates(
+        if (hasEncoder("audio/mp4a-latm")) addIfHasSupportedSampleRates(
             Codec(
                 id = CodecId.HE_AAC,
                 MediaRecorder.AudioEncoder.HE_AAC,
@@ -127,7 +140,7 @@ class DeviceAudioCapabilitiesImpl @Inject constructor(
             )
         )
 
-        addIfHasSupportedSampleRates(
+        if (hasEncoder("audio/mp4a-latm")) addIfHasSupportedSampleRates(
             Codec(
                 id = CodecId.AAC_ELD,
                 MediaRecorder.AudioEncoder.AAC_ELD,
@@ -138,7 +151,7 @@ class DeviceAudioCapabilitiesImpl @Inject constructor(
             )
         )
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && hasEncoder("audio/opus")) {
 
             addIfHasSupportedSampleRates(
                 Codec(
@@ -157,6 +170,21 @@ class DeviceAudioCapabilitiesImpl @Inject constructor(
             )
         }
 
+
+        // MP3: lo codifica la propia app (Shine), no depende del telefono
+        add(
+            Codec(
+                id = CodecId.MP3,
+                value = -2,
+                displayName = "MP3",
+                supportedSampleRates = listOf(8000, 11025, 12000, 16000, 22050, 24000, 32000, 44100, 48000),
+                resolutionOptions = BitRateSettingType.BitRateContinuousRange(
+                    min = 32f,
+                    max = 320f,
+                    default = 192f,
+                ),
+            )
+        )
 
         addIfHasSupportedSampleRates(
             Codec(
@@ -203,6 +231,15 @@ class DeviceAudioCapabilitiesImpl @Inject constructor(
         }
 
         addIfHasSupportedCodecs(container3gpp)
+
+        addIfHasSupportedCodecs(
+            Container(
+                id = ContainerId.MP3,
+                value = -2,
+                displayName = "MP3", mimeType = "audio/mpeg",
+                supportedCodecIds = listOf(CodecId.MP3)
+            )
+        )
 
         addIfHasSupportedCodecs(
             Container(

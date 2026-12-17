@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import com.angelonmx.soncorder.profiles.domain.ProfileRepository
 import com.angelonmx.soncorder.profiles.domain.RecordingProfile
+import com.angelonmx.soncorder.profiles.domain.RecordingProfile.Companion.withValidFormat
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -45,7 +46,7 @@ class ProfileRepositoryImpl @Inject constructor(
     }
 
     override fun save(profile: RecordingProfile) {
-        val sanitized = profile.copy(name = RecordingProfile.sanitizeName(profile.name))
+        val sanitized = profile.copy(name = RecordingProfile.sanitizeName(profile.name)).withValidFormat()
         val current = _profiles.value
         val index = current.indexOfFirst { it.id == sanitized.id }
         val updated = if (index >= 0) {
@@ -75,7 +76,7 @@ class ProfileRepositoryImpl @Inject constructor(
     }
 
     override fun replaceAll(profiles: List<RecordingProfile>): Int {
-        val clean = profiles.map { it.copy(builtIn = false) }.distinctBy { it.name }
+        val clean = profiles.map { it.copy(builtIn = false).withValidFormat() }.distinctBy { it.name }
         if (clean.isEmpty()) return 0
         update(clean)
         selectProfile(clean.first().id)
@@ -136,7 +137,7 @@ class ProfileRepositoryImpl @Inject constructor(
             buildList {
                 for (index in 0 until array.length()) {
                     array.optJSONObject(index)?.let { json ->
-                        ProfileJson.fromJson(json)?.let { add(it) }
+                        ProfileJson.fromJson(json)?.let { add(it.withValidFormat()) }
                     }
                 }
             }

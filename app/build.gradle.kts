@@ -20,6 +20,7 @@ fun brand(key: String, fallback: String): String =
 android {
     namespace = "com.angelonmx.soncorder"
     compileSdk = 37
+    ndkVersion = "26.1.10909125"
 
     defaultConfig {
         applicationId = brand("applicationId", "com.angelonmx.soncorder")
@@ -29,6 +30,13 @@ android {
         versionName = "0.2"
 
         resValue("string", "version_name", "0.2")
+
+        externalNativeBuild {
+            cmake {
+                arguments += listOf("-DANDROID_STL=none")
+                cFlags += listOf("-O3")
+            }
+        }
 
         // Permite compilar solo para una ABI, por ejemplo
         //   ./gradlew assembleFullDebug -Psoncorder.abiFilter=arm64-v8a
@@ -146,6 +154,13 @@ android {
 
     // Para el APK de prueba se comprimen las librerias nativas dentro del
     // APK (asi pesa mucho menos). En release se dejan como estan.
+    externalNativeBuild {
+        cmake {
+            path = file("src/main/cpp/CMakeLists.txt")
+            version = "3.22.1"
+        }
+    }
+
     packaging {
         if (project.findProperty("soncorder.compressNativeLibs") == "true") {
             jniLibs {

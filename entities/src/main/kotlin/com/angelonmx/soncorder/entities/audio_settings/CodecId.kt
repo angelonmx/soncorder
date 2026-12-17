@@ -7,6 +7,7 @@ enum class CodecId {
     HE_AAC,
     AAC_ELD,
     OPUS,
+    MP3,
     PCM,
     ;
 }

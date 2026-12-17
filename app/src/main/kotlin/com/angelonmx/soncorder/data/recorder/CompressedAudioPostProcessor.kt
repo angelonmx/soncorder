@@ -40,6 +40,13 @@ class CompressedAudioPostProcessor @Inject constructor(
 
         val mimeType = context.contentResolver.getType(uri) ?: return@withContext false
         if (mimeType.contains("wav", ignoreCase = true)) return@withContext false
+        // MP3, M4A y OGG ya se graban con los efectos aplicados en vivo
+        if (mimeType.contains("mpeg", ignoreCase = true) ||
+            mimeType.contains("mp4", ignoreCase = true) ||
+            mimeType.contains("ogg", ignoreCase = true)
+        ) {
+            return@withContext false
+        }
 
         val tempFile = File(context.cacheDir, "post-${System.currentTimeMillis()}")
         try {

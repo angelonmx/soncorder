@@ -44,6 +44,62 @@ data class RecordingProfile(
 
     companion object {
 
+        /** Codificadores que acepta cada contenedor. */
+        val allowedCodecsByContainer: Map<ContainerId, List<CodecId>> = mapOf(
+            ContainerId.WAV to listOf(CodecId.PCM),
+            ContainerId.MP3 to listOf(CodecId.MP3),
+            ContainerId.OGG to listOf(CodecId.OPUS),
+            ContainerId.MPEG4 to listOf(CodecId.AAC, CodecId.HE_AAC, CodecId.AAC_ELD),
+            ContainerId.AAC_ADTS to listOf(CodecId.AAC),
+            ContainerId.THREE_GPP to listOf(
+                CodecId.AMR_NB, CodecId.AMR_WB, CodecId.AAC, CodecId.HE_AAC, CodecId.AAC_ELD,
+            ),
+            ContainerId.AMR_NB to listOf(CodecId.AMR_NB),
+            ContainerId.AMR_WB to listOf(CodecId.AMR_WB),
+        )
+
+        /**
+         * Deja el perfil con un contenedor y un codificador que si van juntos.
+         * Si la combinacion es imposible se conserva el codificador elegido y
+         * se busca el contenedor que lo acepta (por ejemplo WAV + Opus pasa a
+         * OGG + Opus); si ninguno lo acepta, se toma el primer codificador del
+         * contenedor. Los demas ajustes no se tocan.
+         */
+        fun RecordingProfile.withValidFormat(): RecordingProfile {
+            val currentContainer = container
+            val currentCodec = codec
+
+            if (currentContainer != null && currentCodec != null &&
+                currentCodec in allowedCodecsByContainer.getValue(currentContainer)
+            ) {
+                return this
+            }
+
+            val targetCodec = currentCodec ?: currentContainer
+                ?.let { allowedCodecsByContainer.getValue(it).firstOrNull() }
+                ?: CodecId.PCM
+
+            val targetContainer = currentContainer?.takeIf {
+                targetCodec in allowedCodecsByContainer.getValue(it)
+            } ?: ContainerId.entries.firstOrNull {
+                targetCodec in allowedCodecsByContainer.getValue(it)
+            } ?: ContainerId.WAV
+
+            val fixedCodec = if (targetCodec in allowedCodecsByContainer.getValue(targetContainer)) {
+                targetCodec
+            } else {
+                allowedCodecsByContainer.getValue(targetContainer).first()
+            }
+
+            val isPcm = fixedCodec == CodecId.PCM
+            return copy(
+                containerId = targetContainer.name,
+                codecId = fixedCodec.name,
+                bitDepth = if (isPcm) bitDepth ?: "PCM_16BIT_INT" else null,
+                bitRateKbps = if (isPcm) null else bitRateKbps ?: 192f,
+            )
+        }
+
         const val MAX_NAME_LENGTH = 60
 
         fun sanitizeName(raw: String): String =

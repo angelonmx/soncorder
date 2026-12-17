@@ -147,6 +147,9 @@ class ProfileEditorFragment : Fragment() {
         containers.firstOrNull { it.id == container.id }?.let {
             binding.profileFormatInput.setText(it.displayName, false)
         }
+        // el contenedor elegido se guarda en el perfil: antes se conservaba el
+        // anterior y por eso salian combinaciones imposibles como WAV con Opus
+        current = current!!.copy(containerId = container.id.name)
         codecs = container.availableCodecs(capabilities)
         binding.profileCodecInput.setAdapter(dropdown(codecs.map { it.displayName }))
 
@@ -216,9 +219,7 @@ class ProfileEditorFragment : Fragment() {
         binding.profileResolutionInput.setText(selectedLabel, false)
         applyResolution(0)
 
-        val containerId = current!!.containerId
         current = current!!.copy(
-            containerId = containerId,
             codecId = codec.id.name,
             sampleRate = rate,
         )
