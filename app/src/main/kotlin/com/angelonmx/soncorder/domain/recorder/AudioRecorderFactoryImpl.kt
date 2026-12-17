@@ -26,6 +26,7 @@ class AudioRecorderFactoryImpl @Inject constructor(
     @param:Scope.App private val scope: CoroutineScope,
     private val setup: RecordingSetup,
     private val formatEncoder: AudioFormatEncoder,
+    private val inputDevices: com.angelonmx.soncorder.audio.input.InputDeviceResolver,
 ) : AudioRecorderFactory {
 
     @Throws(IOException::class)
@@ -44,6 +45,12 @@ class AudioRecorderFactoryImpl @Inject constructor(
         val effects = EffectChain(setup.effects, settingsState.sampleRate)
             .takeIf { !it.isEmpty }
 
+        // Dispositivo de entrada del perfil. Si ya no esta (un Bluetooth que se
+        // desconecto), se deja la decision a Android en vez de fallar.
+        val preferredInput = inputDevices.resolve(
+            com.angelonmx.soncorder.audio.input.InputDevicePreference.fromName(setup.inputDevice)
+        )
+
         // MP3, M4A y OGG los codifica la app despues de grabar en PCM, asi que
         // grabar nunca depende de si el MediaRecorder del telefono los acepta.
         if (formatEncoder.handles(fileFormat.id)) {
@@ -59,6 +66,7 @@ class AudioRecorderFactoryImpl @Inject constructor(
                 coroutineScope = scope,
                 cpuDispatcher = kotlinx.coroutines.Dispatchers.Default,
                 effectChain = effects,
+                preferredInput = preferredInput,
             )
         }
 
@@ -74,6 +82,7 @@ class AudioRecorderFactoryImpl @Inject constructor(
                         ?: PcmBitDepthOption.PCM_16BIT_INT,
                     coroutineScope = scope,
                     effectChain = effects,
+                    preferredInput = preferredInput,
                 )
             }
             else -> {

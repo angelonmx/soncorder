@@ -50,6 +50,8 @@ class StreamingAudioRecorder(
     private val coroutineScope: CoroutineScope,
     private val cpuDispatcher: CoroutineDispatcher,
     private val effectChain: EffectChain?,
+    /** Dispositivo de entrada que pide el perfil; null = decision de Android. */
+    private val preferredInput: android.media.AudioDeviceInfo? = null,
     private val onFallbackToWav: () -> Unit = {},
 ) : AudioRecorder {
 
@@ -101,6 +103,12 @@ class StreamingAudioRecorder(
             AudioFormat.ENCODING_PCM_16BIT,
             bufSize,
         )
+
+        preferredInput?.let { device ->
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                runCatching { audioRecord.setPreferredDevice(device) }
+            }
+        }
 
         audioRecord.startRecording()
 

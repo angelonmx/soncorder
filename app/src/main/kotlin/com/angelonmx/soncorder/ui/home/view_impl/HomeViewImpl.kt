@@ -150,6 +150,7 @@ class HomeViewImpl(
                 profileId = choice.profile.id,
                 effects = choice.profile.effects,
                 bitRateKbps = choice.profile.bitRateKbps?.toInt(),
+                inputDevice = choice.profile.inputDevicePreference.name,
             )
 
             ContextCompat.startForegroundService(

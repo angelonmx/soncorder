@@ -13,6 +13,8 @@ import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import com.angelonmx.soncorder.R
 import com.angelonmx.soncorder.audio.effects.EffectSettings
+import com.angelonmx.soncorder.audio.input.InputDevicePreference
+import com.angelonmx.soncorder.audio.input.InputDeviceResolver
 import com.angelonmx.soncorder.audio.encode.AudioFormatEncoder
 import com.angelonmx.soncorder.audio_config.domain.impl.DeviceAudioCapabilities
 import com.angelonmx.soncorder.audio_config.domain.impl.PcmBitDepthOption
@@ -47,6 +49,9 @@ class ProfileEditorFragment : Fragment() {
 
     @Inject
     lateinit var formatEncoder: AudioFormatEncoder
+
+    @Inject
+    lateinit var inputDevices: InputDeviceResolver
 
     private var _binding: FragmentProfileEditorBinding? = null
     private val binding get() = _binding!!
@@ -129,12 +134,70 @@ class ProfileEditorFragment : Fragment() {
             current = current!!.copy(sampleRate = sampleRates[position])
         }
 
+        setupInputDevice()
+
         buildEffectsSection()
 
         binding.editorSave.setOnClickListener { save() }
         binding.editorCancel.setOnClickListener { findNavController().navigateUp() }
 
         applyContainer(containers.firstOrNull { it.id == current!!.container } ?: containers.first())
+    }
+
+    /** Opciones del ajuste de dispositivo de entrada, en el orden que se muestran. */
+    private val inputDeviceOptions = mutableListOf<InputDevicePreference>()
+
+    /**
+     * Ajuste de dispositivo de entrada: "a decision de Android" (lo de hoy),
+     * "microfono del telefono" y los dispositivos que el telefono reporta en
+     * este momento. Se guarda el tipo, no un id: si el Bluetooth ya no esta,
+     * se avisa aqui y al grabar se usa la decision de Android.
+     */
+    private fun setupInputDevice() {
+        inputDeviceOptions.clear()
+        inputDeviceOptions += InputDevicePreference.SYSTEM
+        inputDeviceOptions += InputDevicePreference.BUILTIN_MIC
+        for (type in inputDevices.availableTypes()) {
+            val preference = InputDevicePreference.entries.firstOrNull { it.audioDeviceType == type }
+            if (preference != null && preference != InputDevicePreference.SYSTEM &&
+                preference !in inputDeviceOptions
+            ) {
+                inputDeviceOptions += preference
+            }
+        }
+
+        val saved = current!!.inputDevicePreference
+        if (saved !in inputDeviceOptions) inputDeviceOptions += saved
+
+        binding.profileDeviceInput.setAdapter(dropdown(inputDeviceOptions.map(::inputDeviceLabel)))
+        binding.profileDeviceInput.setText(inputDeviceLabel(saved), false)
+        binding.profileDeviceInput.contentDescription = inputDeviceLabel(saved)
+        binding.profileDeviceLayout.error = if (inputDevices.isMissing(saved)) {
+            getString(R.string.profile_editor_input_device_missing)
+        } else {
+            null
+        }
+
+        binding.profileDeviceInput.setOnItemClickListener { _, _, position, _ ->
+            val chosen = inputDeviceOptions[position]
+            current = current!!.copy(inputDevice = chosen.name)
+            binding.profileDeviceInput.contentDescription = inputDeviceLabel(chosen)
+            binding.profileDeviceLayout.error = if (inputDevices.isMissing(chosen)) {
+                getString(R.string.profile_editor_input_device_missing)
+            } else {
+                null
+            }
+        }
+    }
+
+    private fun inputDeviceLabel(preference: InputDevicePreference): String = when (preference) {
+        InputDevicePreference.SYSTEM -> getString(R.string.input_device_system)
+        InputDevicePreference.BUILTIN_MIC -> getString(R.string.input_device_builtin)
+        InputDevicePreference.BLUETOOTH_SCO -> getString(R.string.input_device_bluetooth)
+        InputDevicePreference.WIRED_HEADSET -> getString(R.string.input_device_wired)
+        InputDevicePreference.USB_DEVICE,
+        InputDevicePreference.USB_HEADSET,
+        -> getString(R.string.input_device_usb)
     }
 
     private fun newProfileFromSelected(): RecordingProfile {

@@ -357,6 +357,15 @@
     <string name="effect_speed_ms">Velocidad</string>
     <string name="effect_hold_ms">Silencio antes de cortar</string>
 
+    <string name="profile_editor_input_device">Dispositivo de entrada</string>
+    <string name="profile_editor_input_device_desc">Elige qué micrófono usar en este perfil</string>
+    <string name="profile_editor_input_device_missing">Ese dispositivo no está conectado ahora. Al grabar se usará el que decida Android.</string>
+    <string name="input_device_system">A decisión de Android</string>
+    <string name="input_device_builtin">Micrófono del teléfono</string>
+    <string name="input_device_bluetooth">Bluetooth</string>
+    <string name="input_device_wired">Diadema con cable</string>
+    <string name="input_device_usb">USB</string>
+    <string name="start_dialog_input_device">Entrada: %1$s</string>
     <string name="about_installed_abi">Arquitectura instalada</string>
     <string name="about_device_abi">Arquitectura del dispositivo</string>
     <string name="about_version_label">Versión</string>

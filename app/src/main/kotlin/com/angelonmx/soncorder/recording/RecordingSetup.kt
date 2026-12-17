@@ -24,6 +24,10 @@ class RecordingSetup @Inject constructor() {
     @Volatile
     var effects: List<EffectSettings> = emptyList()
 
+    /** Dispositivo de entrada que pide el perfil (InputDevicePreference.name). */
+    @Volatile
+    var inputDevice: String = "SYSTEM"
+
     /** Bitrate del perfil, en kbps, para recomprimir al procesar. */
     @Volatile
     var bitRateKbps: Int? = null
@@ -36,12 +40,14 @@ class RecordingSetup @Inject constructor() {
         profileId: String?,
         effects: List<EffectSettings>,
         bitRateKbps: Int? = null,
+        inputDevice: String = "SYSTEM",
     ) {
         this.name = name
         this.folder = folder
         this.profileId = profileId
         this.effects = effects
         this.bitRateKbps = bitRateKbps
+        this.inputDevice = inputDevice
     }
 
     fun clear() {
@@ -50,5 +56,6 @@ class RecordingSetup @Inject constructor() {
         profileId = null
         effects = emptyList()
         bitRateKbps = null
+        inputDevice = "SYSTEM"
     }
 }

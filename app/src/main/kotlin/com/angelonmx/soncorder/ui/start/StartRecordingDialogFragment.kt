@@ -9,6 +9,7 @@ import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.DialogFragment
 import com.angelonmx.soncorder.R
 import com.angelonmx.soncorder.audio.effects.EffectSettings
+import com.angelonmx.soncorder.audio.input.InputDevicePreference
 import com.angelonmx.soncorder.audio_config.domain.impl.DeviceAudioCapabilities
 import com.angelonmx.soncorder.databinding.DialogStartRecordingBinding
 import com.angelonmx.soncorder.folders.FoldersRepository
@@ -149,6 +150,18 @@ class StartRecordingDialogFragment : DialogFragment() {
         } else {
             parts += getString(R.string.start_dialog_effects, effects.joinToString(", "))
         }
+        parts += getString(
+            R.string.start_dialog_input_device,
+            when (profile.inputDevicePreference) {
+                InputDevicePreference.SYSTEM -> getString(R.string.input_device_system)
+                InputDevicePreference.BUILTIN_MIC -> getString(R.string.input_device_builtin)
+                InputDevicePreference.BLUETOOTH_SCO -> getString(R.string.input_device_bluetooth)
+                InputDevicePreference.WIRED_HEADSET -> getString(R.string.input_device_wired)
+                InputDevicePreference.USB_DEVICE,
+                InputDevicePreference.USB_HEADSET,
+                -> getString(R.string.input_device_usb)
+            },
+        )
         return parts.joinToString(" · ")
     }
 

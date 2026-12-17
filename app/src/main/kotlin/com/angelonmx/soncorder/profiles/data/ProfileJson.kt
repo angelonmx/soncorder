@@ -1,6 +1,7 @@
 package com.angelonmx.soncorder.profiles.data
 
 import com.angelonmx.soncorder.audio.effects.EffectSettings
+import com.angelonmx.soncorder.audio.input.InputDevicePreference
 import com.angelonmx.soncorder.entities.audio_settings.AudioChannels
 import com.angelonmx.soncorder.profiles.domain.RecordingProfile
 import org.json.JSONArray
@@ -21,6 +22,7 @@ object ProfileJson {
     private const val KEY_BIT_DEPTH = "bitDepth"
     private const val KEY_CHANNELS = "channels"
     private const val KEY_AUDIO_SOURCE = "audioSource"
+    private const val KEY_INPUT_DEVICE = "inputDevice"
     private const val KEY_BUILT_IN = "builtIn"
     private const val KEY_EFFECTS = "effects"
 
@@ -45,6 +47,7 @@ object ProfileJson {
         put(KEY_BIT_DEPTH, profile.bitDepth ?: JSONObject.NULL)
         put(KEY_CHANNELS, profile.channels.name)
         put(KEY_AUDIO_SOURCE, profile.audioSource)
+        put(KEY_INPUT_DEVICE, profile.inputDevicePreference.name)
         put(KEY_BUILT_IN, profile.builtIn)
         put(KEY_EFFECTS, effectsToJson(profile.effects))
     }
@@ -67,6 +70,7 @@ object ProfileJson {
                 AudioChannels.valueOf(json.optString(KEY_CHANNELS, AudioChannels.MONO.name))
             }.getOrDefault(AudioChannels.MONO),
             audioSource = json.optInt(KEY_AUDIO_SOURCE, 1),
+            inputDevice = InputDevicePreference.fromName(json.optString(KEY_INPUT_DEVICE)).name,
             effects = effectsFromJson(json.optJSONArray(KEY_EFFECTS)),
             builtIn = false,
         )

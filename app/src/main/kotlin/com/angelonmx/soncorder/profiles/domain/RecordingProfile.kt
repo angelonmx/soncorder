@@ -1,6 +1,7 @@
 package com.angelonmx.soncorder.profiles.domain
 
 import com.angelonmx.soncorder.audio.effects.EffectSettings
+import com.angelonmx.soncorder.audio.input.InputDevicePreference
 import com.angelonmx.soncorder.entities.audio_settings.AudioChannels
 import com.angelonmx.soncorder.entities.audio_settings.CodecId
 import com.angelonmx.soncorder.entities.audio_settings.ContainerId
@@ -26,10 +27,18 @@ data class RecordingProfile(
     val channels: AudioChannels = AudioChannels.MONO,
     /** Valor de MediaRecorder.AudioSource */
     val audioSource: Int,
+    /**
+     * Que dispositivo de entrada pide el perfil: InputDevicePreference.name.
+     * Es una preferencia estable, no un id de dispositivo.
+     */
+    val inputDevice: String = "SYSTEM",
     val effects: List<EffectSettings> = EffectSettings.defaults(),
     /** Los cuatro de fabrica no se pueden borrar, solo editar y duplicar */
     val builtIn: Boolean = false,
 ) {
+
+    val inputDevicePreference: InputDevicePreference
+        get() = InputDevicePreference.fromName(inputDevice)
 
     val container: ContainerId? get() = ContainerId.entries.firstOrNull { it.name == containerId }
     val codec: CodecId? get() = CodecId.entries.firstOrNull { it.name == codecId }

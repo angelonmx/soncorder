@@ -44,6 +44,8 @@ class PcmAudioRecorder(
     private val cpuDispatcher: CoroutineDispatcher = Dispatchers.Default,
     /** Efectos del perfil. Se aplican en vivo, antes de escribir a disco. */
     private val effectChain: EffectChain? = null,
+    /** Dispositivo de entrada que pide el perfil; null = decision de Android. */
+    private val preferredInput: android.media.AudioDeviceInfo? = null,
 ) : AudioRecorder {
 
     private lateinit var audioRecord: AudioRecord
@@ -81,6 +83,12 @@ class PcmAudioRecorder(
             encoder,
             bufSize
         )
+
+        preferredInput?.let { device ->
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                runCatching { audioRecord.setPreferredDevice(device) }
+            }
+        }
 
         audioRecord.startRecording()
 
