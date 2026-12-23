@@ -2,31 +2,37 @@
   "schema": 1,
   "applicationId": "com.angelonmx.soncorder",
   "edition": "full",
-  "versionName": "1.0.3",
-  "versionCode": 1003,
+  "versionName": "1.0.4",
+  "versionCode": 1004,
   "publishedAt": "2026-12-17T19:03:15Z",
   "minSdk": 21,
   "notes": {
-    "es": []
+    "es": [
+      "Perfil Tipo Apple rehecho, con saturación y compresor de voz",
+      "Dos efectos nuevos, con su casilla y sus ajustes: Saturación y Compresor de voz",
+      "La fuente \"Sin procesar\" ahora dice si tu teléfono de verdad la tiene",
+      "La grabación sigue aunque cierres las apps recientes",
+      "Actualizador nuevo, igual al de Reloquence"
+    ]
   },
   "apks": [
     {
       "abi": "arm64-v8a",
-      "url": "https://github.com/angelonmx/soncorder/releases/download/v1.0.3/soncorder-1.0.3-arm64-v8a.apk",
-      "sha256": "98ca197b61c3b6cef5f6cdeeb2427e942c124d24e5220a8f06d4d3798efdda4a",
-      "size": 9743636
+      "url": "https://github.com/angelonmx/soncorder/releases/download/v1.0.4/soncorder-1.0.4-arm64-v8a.apk",
+      "sha256": "c9627ea2cf56863732cb2a69d3713a44b18e5a399a1b2d55979ce0caa3866d2d",
+      "size": 9778208
     },
     {
       "abi": "armeabi-v7a",
-      "url": "https://github.com/angelonmx/soncorder/releases/download/v1.0.3/soncorder-1.0.3-armeabi-v7a.apk",
-      "sha256": "9f36f9d502454ea72d8727a9a97ef5a7f330ea766ca707aa3d51b637a90fe63f",
-      "size": 8335124
+      "url": "https://github.com/angelonmx/soncorder/releases/download/v1.0.4/soncorder-1.0.4-armeabi-v7a.apk",
+      "sha256": "308f1d45b4f251931462fd16af8d06d899fb085fcf7a89aeb679a4e58d36a836",
+      "size": 8369696
     },
     {
       "abi": "universal",
-      "url": "https://github.com/angelonmx/soncorder/releases/download/v1.0.3/soncorder-1.0.3-universal.apk",
-      "sha256": "4dc8f3dae276c31dbf2f2cc49e7dbd0fd4cbe11181f73d1bf597c6134fdc0931",
-      "size": 21108637
+      "url": "https://github.com/angelonmx/soncorder/releases/download/v1.0.4/soncorder-1.0.4-universal.apk",
+      "sha256": "82f581eae997386507a1bdcc578b322f05785cc8f0b3deafd4326a561a37817b",
+      "size": 21143209
     }
   ]
 }
