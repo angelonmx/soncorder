@@ -1,6 +1,9 @@
 package com.angelonmx.soncorder.ui.folders
 
+import android.content.Intent
+import android.os.Build
 import android.os.Bundle
+import android.provider.Settings
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -11,6 +14,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.media3.common.MediaItem
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.core.net.toUri
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -20,6 +24,7 @@ import com.angelonmx.soncorder.databinding.FragmentFoldersBinding
 import com.angelonmx.soncorder.databinding.ItemFolderBinding
 import com.angelonmx.soncorder.domain.recordings_list.Recording
 import com.angelonmx.soncorder.folders.FoldersRepository
+import com.angelonmx.soncorder.folders.RecordingFolderScanner
 import com.angelonmx.soncorder.sort.RecordingSortOrder
 import com.angelonmx.soncorder.sort.SortOrderRepository
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -73,6 +78,7 @@ class FoldersFragment : Fragment() {
         binding.foldersList.adapter = adapter
 
         binding.newFolderButton.setOnClickListener { askNewFolder() }
+        binding.foldersAllFilesNotice.setOnClickListener { openAllFilesSettings() }
 
         binding.foldersLocationHeader.text = getString(
             R.string.folders_location_header,
@@ -390,6 +396,38 @@ class FoldersFragment : Fragment() {
                 intent, getString(R.string.recordings_list_action_share)
             )
         )
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // cada vez que se abre la pantalla se vuelve a leer el disco: asi
+        // aparecen las carpetas hechas fuera de la app, aunque esten vacias,
+        // y desaparecen las que se movieron o se borraron fuera
+        folders.refresh()
+        updateAllFilesNotice()
+    }
+
+    /** El aviso para conceder acceso a todas las carpetas, si hace falta. */
+    private fun updateAllFilesNotice() {
+        if (_binding == null) return
+        val needed = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R &&
+            !RecordingFolderScanner.hasFullAccess()
+        binding.foldersAllFilesNotice.visibility = if (needed) View.VISIBLE else View.GONE
+    }
+
+    private fun openAllFilesSettings() {
+        runCatching {
+            startActivity(
+                Intent(
+                    Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
+                    "package:${requireContext().packageName}".toUri(),
+                )
+            )
+        }.onFailure {
+            runCatching {
+                startActivity(Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION))
+            }
+        }
     }
 
     override fun onDestroyView() {

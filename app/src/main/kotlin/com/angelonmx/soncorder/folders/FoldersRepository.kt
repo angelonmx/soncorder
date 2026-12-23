@@ -13,7 +13,12 @@ import javax.inject.Singleton
 /**
  * Carpetas de grabaciones, con subcarpetas. Cada carpeta es una ruta relativa
  * dentro de Recordings/SonCorder/, por ejemplo "Cantos" o "Cantos/Pruebas".
- * Los nombres se guardan aqui para que una carpeta vacia siga existiendo.
+ *
+ * La lista sale del disco, no de una lista guardada: [refresh] lee la carpeta
+ * principal cada vez que se abre una pantalla que las usa, asi aparecen las
+ * carpetas creadas fuera de la app, aunque esten vacias, y desaparecen las que
+ * se movieron o se borraron fuera. Lo guardado en preferencias queda solo como
+ * respaldo para cuando Android no deja leer el disco.
  */
 @Singleton
 class FoldersRepository @Inject constructor(
@@ -24,6 +29,25 @@ class FoldersRepository @Inject constructor(
 
     private val _folders = MutableStateFlow(load())
     val folders: StateFlow<List<String>> = _folders.asStateFlow()
+
+    /**
+     * Vuelve a leer las carpetas del disco. Se llama al abrir Carpetas, al
+     * abrir el selector de carpeta y despues de crear, renombrar o borrar.
+     */
+    fun refresh() {
+        val disk = RecordingFolderScanner.scan()
+        val list: List<String> = if (disk == null) {
+            // sin permiso para leer la raiz: se queda lo que ya se sabia
+            _folders.value
+        } else if (RecordingFolderScanner.hasFullAccess()) {
+            // con acceso completo manda el disco, tambien para notar borrados
+            disk
+        } else {
+            // lectura parcial: se suma lo que se ve, sin perder lo anterior
+            (disk + _folders.value).distinct().sorted()
+        }
+        update(list)
+    }
 
     /** Carpetas dentro de [parent]. La raiz es la cadena vacia. */
     fun childrenOf(parent: String): List<String> {
@@ -41,9 +65,13 @@ class FoldersRepository @Inject constructor(
         val name = rawName.trim()
         if (!StoragePaths.isValidFolderName(name)) return "Nombre de carpeta no válido"
 
+        refresh()
         val path = join(parent, name)
-        if (_folders.value.any { it.equals(path, ignoreCase = true) }) {
+        if (exists(path) || RecordingFolderScanner.exists(path)) {
             return "Ya existe una carpeta con ese nombre"
+        }
+        if (!RecordingFolderScanner.create(path)) {
+            return "No se pudo crear la carpeta en el teléfono"
         }
         update(_folders.value + path)
         return null
@@ -55,15 +83,21 @@ class FoldersRepository @Inject constructor(
     fun rename(path: String, rawNewName: String): String? {
         val newName = rawNewName.trim()
         if (!StoragePaths.isValidFolderName(newName)) return "Nombre de carpeta no válido"
-        if (_folders.value.none { it == path }) return "La carpeta no existe"
+
+        refresh()
+        if (!exists(path)) return "La carpeta no existe"
 
         val parent = path.substringBeforeLast('/', "")
         val newPath = join(parent, newName)
-        if (newPath != path && _folders.value.any { it.equals(newPath, ignoreCase = true) }) {
+        if (newPath != path && (exists(newPath) || RecordingFolderScanner.exists(newPath))) {
             return "Ya existe una carpeta con ese nombre"
         }
+        if (newPath != path && !RecordingFolderScanner.rename(path, newPath)) {
+            return "No se pudo cambiar el nombre de la carpeta"
+        }
 
-        // renombra tambien las subcarpetas
+        // el disco ya movio tambien las subcarpetas; se anota igual para que la
+        // lista se vea bien en el acto
         update(
             _folders.value.map { existing ->
                 when {
@@ -73,21 +107,22 @@ class FoldersRepository @Inject constructor(
                 }
             }
         )
+        refresh()
         return null
     }
 
     fun delete(path: String) {
+        refresh()
+        if (hasChildren(path)) return
+        if (!RecordingFolderScanner.delete(path)) return
         update(_folders.value.filterNot { it == path || it.startsWith("$path/") })
+        refresh()
     }
 
     fun exists(path: String): Boolean =
         path.isBlank() || _folders.value.any { it.equals(path, ignoreCase = true) }
 
-    /**
-     * Registra carpetas que aparecieron en las grabaciones (por si se borro el
-     * registro). Se anotan tambien las carpetas de arriba, para que una
-     * subcarpeta encontrada asi no quede fuera de la lista por no tener padre.
-     */
+    /** Anota carpetas que aparecieron en las grabaciones, con sus carpetas de arriba. */
     fun remember(paths: Collection<String>) {
         val wanted = buildList {
             for (path in paths) {
@@ -113,6 +148,7 @@ class FoldersRepository @Inject constructor(
             .filter { it.isNotEmpty() }
             .distinct()
             .sorted()
+        if (clean == _folders.value) return
         _folders.value = clean
         prefs.edit().putString(KEY_FOLDERS, JSONArray(clean).toString()).apply()
     }

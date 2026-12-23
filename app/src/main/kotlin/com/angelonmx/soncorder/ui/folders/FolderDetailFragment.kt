@@ -68,6 +68,12 @@ class FolderDetailFragment : Fragment() {
         return binding.root
     }
 
+    override fun onResume() {
+        super.onResume()
+        // se relee el disco al abrir, para ver lo que cambio fuera de la app
+        folders.refresh()
+    }
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 

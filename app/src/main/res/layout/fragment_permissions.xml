@@ -132,5 +132,28 @@
             android:layout_height="wrap_content"
             android:text="@string/permission_action_open" />
 
+        <!-- Todas las carpetas -->
+        <TextView
+            android:id="@+id/perm_allfiles_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/margin_normal"
+            android:text="@string/permission_all_files"
+            android:textAppearance="?textAppearanceTitleSmall" />
+
+        <TextView
+            android:id="@+id/perm_allfiles_state"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textAppearance="?textAppearanceBodyMedium"
+            android:textColor="?colorOnSurfaceVariant" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/perm_allfiles_action"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/permission_action_open" />
+
     </LinearLayout>
 </ScrollView>

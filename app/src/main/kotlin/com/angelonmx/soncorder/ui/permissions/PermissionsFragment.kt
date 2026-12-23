@@ -7,6 +7,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.Environment
 import android.os.PowerManager
 import android.provider.Settings
 import android.view.LayoutInflater
@@ -65,6 +66,7 @@ class PermissionsFragment : Fragment() {
         binding.permAudioAction.setOnClickListener { audioFilesAction() }
         binding.permBatteryAction.setOnClickListener { openBatterySettings() }
         binding.permInstallAction.setOnClickListener { openInstallSettings() }
+        binding.permAllfilesAction.setOnClickListener { allFilesAction() }
 
         refresh()
     }
@@ -162,6 +164,28 @@ class PermissionsFragment : Fragment() {
         }.onFailure { openAppSettings() }
     }
 
+    // ---------------- todas las carpetas ----------------
+
+    private fun hasAllFilesAccess(): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return true
+        return Environment.isExternalStorageManager()
+    }
+
+    private fun allFilesAction() {
+        runCatching {
+            startActivity(
+                Intent(
+                    Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
+                    "package:${requireContext().packageName}".toUri(),
+                )
+            )
+        }.onFailure {
+            runCatching {
+                startActivity(Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION))
+            }
+        }
+    }
+
     // ---------------- comun ----------------
 
     private fun openAppSettings() {
@@ -200,6 +224,9 @@ class PermissionsFragment : Fragment() {
 
         val instalarAplica = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
         pintar(binding.permInstallState, binding.permInstallAction, canInstallApps(), instalarAplica)
+
+        val carpetasAplica = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
+        pintar(binding.permAllfilesState, binding.permAllfilesAction, hasAllFilesAccess(), carpetasAplica)
     }
 
     private fun pintar(

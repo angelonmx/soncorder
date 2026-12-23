@@ -61,6 +61,9 @@ class FolderPickerDialogFragment : DialogFragment() {
         if (path.isBlank()) getString(R.string.start_dialog_folder_root) else path
 
     private fun refresh() {
+        // el selector tambien lee el disco, para ofrecer las carpetas que se
+        // crearon fuera de la app
+        folders.refresh()
         binding.pickerCurrentPath.text =
             getString(R.string.folder_picker_current, labelFor(current))
         adapter.submit(current)

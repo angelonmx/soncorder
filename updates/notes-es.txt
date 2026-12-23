@@ -1,5 +1,5 @@
-Al abrir la app, si hay versión nueva sale un cuadro con Actualizar ahora o Ahora no
-Después de actualizar, la primera vez que abras te enseña lo que trae la versión
-Botón nuevo en Actualizaciones: Ver cambios de esta versión
-Las carpetas vacías ya no desaparecen de la lista
-La pestaña Carpetas entra directo a la carpeta principal: primero las carpetas y luego las grabaciones sueltas
+La lista de carpetas ahora se lee del disco, no de lo que la app tenga apuntado
+Se refresca al abrir Carpetas o el selector al grabar, y nota los cambios hechos por fuera
+Permiso nuevo de todas las carpetas, para ver también las vacías
+Nueva carpeta ahora crea la carpeta de verdad en el teléfono
+Renombrar y borrar carpetas también actúan sobre el disco

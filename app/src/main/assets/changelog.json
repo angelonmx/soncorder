@@ -3,6 +3,20 @@
   "editions": {
     "full": [
       {
+        "versionName": "1.0.7",
+        "versionCode": 1007,
+        "date": "2026-12-23",
+        "notes": {
+          "es": [
+            "La lista de carpetas ahora se lee del disco, no de lo que la app tenga apuntado.",
+            "Se refresca cada vez que abres Carpetas o el selector al grabar, y nota las carpetas que creaste, moviste o borraste por fuera.",
+            "Permiso nuevo de todas las carpetas, para ver también las vacías: sale un botón en Carpetas y una fila en Permisos.",
+            "Nueva carpeta ahora crea la carpeta de verdad en el teléfono.",
+            "Renombrar y borrar carpetas también actúan sobre el disco."
+          ]
+        }
+      },
+      {
         "versionName": "1.0.6",
         "versionCode": 1006,
         "date": "2026-12-23",
