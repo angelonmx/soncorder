@@ -2,39 +2,37 @@
   "schema": 1,
   "applicationId": "com.angelonmx.soncorder",
   "edition": "full",
-  "versionName": "1.0.5",
-  "versionCode": 1005,
+  "versionName": "1.0.6",
+  "versionCode": 1006,
   "publishedAt": "2026-12-17T19:03:15Z",
   "minSdk": 21,
   "notes": {
     "es": [
-      "Perfil Tipo Apple rehecho, con saturación y compresor de voz",
-      "Dos efectos nuevos, con su casilla y sus ajustes: Saturación y Compresor de voz",
-      "El perfil Tipo Apple ahora sí se actualiza solo al instalar, sin desinstalar",
-      "Permiso nuevo de archivos de audio: vuelven a aparecer las grabaciones y carpetas que ya tenías",
-      "La fuente \"Sin procesar\" ahora dice si tu teléfono de verdad la tiene",
-      "La grabación sigue aunque cierres las apps recientes",
-      "Actualizador nuevo, igual al de Reloquence"
+      "Al abrir la app, si hay versión nueva sale un cuadro con Actualizar ahora o Ahora no",
+      "Después de actualizar, la primera vez que abras te enseña lo que trae la versión",
+      "Botón nuevo en Actualizaciones: Ver cambios de esta versión",
+      "Las carpetas vacías ya no desaparecen de la lista",
+      "La pestaña Carpetas entra directo a la carpeta principal: primero las carpetas y luego las grabaciones sueltas"
     ]
   },
   "apks": [
     {
       "abi": "arm64-v8a",
-      "url": "https://github.com/angelonmx/soncorder/releases/download/v1.0.5/soncorder-1.0.5-arm64-v8a.apk",
-      "sha256": "d8e8558afcb4d5ec0436bae137b435404f1c0278062834a8f9135a9509334e05",
-      "size": 9778580
+      "url": "https://github.com/angelonmx/soncorder/releases/download/v1.0.6/soncorder-1.0.6-arm64-v8a.apk",
+      "sha256": "af801032b0555a418266500210c12e66962a7d7903eedbc445de6555e880433a",
+      "size": 9775450
     },
     {
       "abi": "armeabi-v7a",
-      "url": "https://github.com/angelonmx/soncorder/releases/download/v1.0.5/soncorder-1.0.5-armeabi-v7a.apk",
-      "sha256": "26c69e3a4ba218f31be1b265130ffbb2b4659ebccd6ac4b8ab04c1bd0406863b",
-      "size": 8370068
+      "url": "https://github.com/angelonmx/soncorder/releases/download/v1.0.6/soncorder-1.0.6-armeabi-v7a.apk",
+      "sha256": "9587a232249651e6da4af46e02e14dcc21b349ef5199da49af6720ef799e2400",
+      "size": 8366938
     },
     {
       "abi": "universal",
-      "url": "https://github.com/angelonmx/soncorder/releases/download/v1.0.5/soncorder-1.0.5-universal.apk",
-      "sha256": "83e244b681328e609759e0e23d064a9b56faf6540a5a048caa0ef05c16128164",
-      "size": 21143581
+      "url": "https://github.com/angelonmx/soncorder/releases/download/v1.0.6/soncorder-1.0.6-universal.apk",
+      "sha256": "9c83243dd19909143febd801f3304bff129f0877f7411bd8eaac218a4f3a09d6",
+      "size": 21140451
     }
   ]
 }
