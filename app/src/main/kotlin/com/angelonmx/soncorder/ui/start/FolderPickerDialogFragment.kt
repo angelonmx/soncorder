@@ -5,6 +5,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import android.widget.TextView
+import android.widget.Toast
 import androidx.fragment.app.DialogFragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -13,6 +14,8 @@ import com.angelonmx.soncorder.databinding.DialogFolderPickerBinding
 import com.angelonmx.soncorder.databinding.ItemFolderPickerBinding
 import com.angelonmx.soncorder.folders.FoldersRepository
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.textfield.TextInputEditText
+import com.google.android.material.textfield.TextInputLayout
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
@@ -41,6 +44,7 @@ class FolderPickerDialogFragment : DialogFragment() {
 
         binding.pickerList.layoutManager = LinearLayoutManager(requireContext())
         binding.pickerList.adapter = adapter
+        binding.pickerNewFolder.setOnClickListener { askNewFolder() }
         refresh()
 
         return MaterialAlertDialogBuilder(requireContext())
@@ -60,6 +64,30 @@ class FolderPickerDialogFragment : DialogFragment() {
         binding.pickerCurrentPath.text =
             getString(R.string.folder_picker_current, labelFor(current))
         adapter.submit(current)
+    }
+
+    /** Crea una carpeta dentro de la carpeta actual, aunque quede vacia. */
+    private fun askNewFolder() {
+        val input = TextInputEditText(requireContext()).apply {
+            hint = getString(R.string.folders_name_hint)
+            contentDescription = getString(R.string.folders_name_hint)
+            maxLines = 1
+        }
+        val layout = TextInputLayout(requireContext()).apply { addView(input) }
+
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.folders_new)
+            .setView(layout)
+            .setPositiveButton(R.string.folder_action_create) { _, _ ->
+                val error = folders.create(current, input.text?.toString().orEmpty())
+                if (error != null) {
+                    Toast.makeText(requireContext(), error, Toast.LENGTH_SHORT).show()
+                } else {
+                    refresh()
+                }
+            }
+            .setNegativeButton(R.string.profile_action_cancel, null)
+            .show()
     }
 
     private fun enter(path: String) {

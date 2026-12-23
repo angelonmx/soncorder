@@ -15,15 +15,15 @@ import com.angelonmx.soncorder.BuildConfig
 import com.angelonmx.soncorder.R
 import com.angelonmx.soncorder.databinding.FragmentUpdatesBinding
 import com.angelonmx.soncorder.updates.ApkAbi
+import com.angelonmx.soncorder.updates.ChangelogStore
 import com.angelonmx.soncorder.updates.UpdateChecker
 import com.angelonmx.soncorder.updates.UpdateInfo
 import com.angelonmx.soncorder.updates.UpdateStatus
 import com.angelonmx.soncorder.updates.UpdatesModel
 import com.google.android.material.button.MaterialButton
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import java.util.Locale
 
 /**
  * Pantalla "Actualizaciones", igual que la de Reloquence: una lista de
@@ -35,6 +35,11 @@ import java.util.Locale
  */
 @AndroidEntryPoint
 class UpdatesFragment : Fragment() {
+
+    companion object {
+        /** Si se llega desde el aviso de "hay version nueva" y debe instalar. */
+        const val ARG_AUTO_INSTALL = "autoInstall"
+    }
 
     private val model: UpdatesModel by viewModels()
 
@@ -48,6 +53,9 @@ class UpdatesFragment : Fragment() {
 
     private var dialogShowing = false
 
+    /** Se llego desde el aviso de "hay version nueva": instala sin preguntar. */
+    private var autoInstall = false
+
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
@@ -59,6 +67,7 @@ class UpdatesFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        autoInstall = arguments?.getBoolean(ARG_AUTO_INSTALL) == true
         buildScreen()
         observe()
     }
@@ -83,6 +92,10 @@ class UpdatesFragment : Fragment() {
 
         container.addView(
             actionRow(getString(R.string.upd_check_now)) { model.search() }
+        )
+
+        container.addView(
+            actionRow(getString(R.string.upd_changelog_action)) { showChangelog() }
         )
 
         container.addView(
@@ -165,6 +178,15 @@ class UpdatesFragment : Fragment() {
                 if (show) showUpdateDialog()
             }
         }
+        if (autoInstall) {
+            // se llego desde el aviso de "hay version nueva": en cuanto la
+            // comprobacion trae la version, se descarga e instala sin otro toque
+            viewLifecycleOwner.lifecycleScope.launch {
+                model.available.first { it != null }
+                model.closeDialog()
+                model.install()
+            }
+        }
     }
 
     private fun renderStatus(status: UpdateStatus) {
@@ -193,47 +215,31 @@ class UpdatesFragment : Fragment() {
 
     private fun showUpdateDialog() {
         val info = model.available.value ?: return
-        if (dialogShowing) return
+        if (autoInstall || dialogShowing) return
         dialogShowing = true
-        MaterialAlertDialogBuilder(requireContext())
-            .setTitle(R.string.upd_available_title)
-            .setMessage(dialogMessage(info))
-            .setPositiveButton(R.string.upd_install_now) { _, _ ->
+        val dialog = UpdateDialogs.updateAvailable(
+            requireContext(),
+            info,
+            onInstall = {
                 dialogShowing = false
                 model.install()
-            }
-            .setNegativeButton(R.string.upd_not_now) { _, _ ->
+            },
+            onLater = {
                 dialogShowing = false
                 model.dismiss()
-            }
-            .setOnDismissListener {
-                dialogShowing = false
-                model.closeDialog()
-            }
-            .show()
+            },
+        )
+        dialog.setOnDismissListener {
+            dialogShowing = false
+            model.closeDialog()
+        }
     }
 
-    /** Cada dato en su linea, para que TalkBack los lea por separado. */
-    private fun dialogMessage(info: UpdateInfo): String {
-        val lines = mutableListOf<String>()
-        lines += getString(R.string.upd_new_version, info.versionName)
-        lines += getString(R.string.upd_version_code_line, info.versionCode)
-        val date = info.publishedAt.take(10)
-        if (date.isNotBlank()) lines += getString(R.string.upd_release_date, date)
-        if (info.apk.size > 0) lines += getString(R.string.upd_apk_size, formatSize(info.apk.size))
-        lines += getString(R.string.upd_device_architecture_line, deviceAbi())
-        val apkAbi = ApkAbi.label(ApkAbi.normalize(listOf(info.apk.abi))).ifBlank { deviceAbi() }
-        lines += getString(R.string.upd_download_line, getString(R.string.upd_download_full, apkAbi))
-        val notes = com.angelonmx.soncorder.updates.UpdateManifestParser.localizedNotes(
-            info.notes,
-            Locale.getDefault().language,
-        )
-        if (notes.isNotEmpty()) {
-            lines += ""
-            lines += getString(R.string.upd_changes_title)
-            notes.forEach { lines += "• $it" }
-        }
-        return lines.joinToString("\n")
+    private fun showChangelog() {
+        UpdateDialogs.changelog(
+            requireContext(),
+            ChangelogStore.current(requireContext()),
+        ) { }
     }
 
     // ---------------- filas ----------------
@@ -300,9 +306,6 @@ class UpdatesFragment : Fragment() {
     }
 
     private fun deviceAbi(): String = Build.SUPPORTED_ABIS.firstOrNull().orEmpty()
-
-    private fun formatSize(bytes: Long): String =
-        String.format(Locale.getDefault(), "%.1f MB", bytes / (1024.0 * 1024.0))
 
     private fun dp(value: Int): Int =
         (value * resources.displayMetrics.density).toInt()

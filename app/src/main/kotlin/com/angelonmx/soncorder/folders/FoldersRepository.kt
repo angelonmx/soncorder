@@ -83,9 +83,22 @@ class FoldersRepository @Inject constructor(
     fun exists(path: String): Boolean =
         path.isBlank() || _folders.value.any { it.equals(path, ignoreCase = true) }
 
-    /** Registra carpetas que aparecieron en las grabaciones (por si se borro el registro). */
+    /**
+     * Registra carpetas que aparecieron en las grabaciones (por si se borro el
+     * registro). Se anotan tambien las carpetas de arriba, para que una
+     * subcarpeta encontrada asi no quede fuera de la lista por no tener padre.
+     */
     fun remember(paths: Collection<String>) {
-        val missing = paths.filter { it.isNotBlank() && !exists(it) }
+        val wanted = buildList {
+            for (path in paths) {
+                var current = path.trim('/')
+                while (current.isNotEmpty()) {
+                    add(current)
+                    current = current.substringBeforeLast('/', "")
+                }
+            }
+        }
+        val missing = wanted.filter { !exists(it) }.distinct()
         if (missing.isEmpty()) return
         update(_folders.value + missing)
     }

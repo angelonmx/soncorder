@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "editions": {
+    "full": [
+      {
+        "versionName": "1.0.6",
+        "versionCode": 1006,
+        "date": "2026-12-23",
+        "notes": {
+          "es": [
+            "Al abrir la app, si hay versión nueva sale un cuadro con Actualizar ahora o Ahora no.",
+            "Después de actualizar, la primera vez que abras te enseña lo que trae la versión.",
+            "Botón nuevo en Actualizaciones: Ver cambios de esta versión.",
+            "Las carpetas vacías ya no desaparecen de la lista.",
+            "La pestaña Carpetas entra directo a la carpeta principal: primero las carpetas y luego las grabaciones sueltas."
+          ]
+        }
+      },
+      {
+        "versionName": "1.0.5",
+        "versionCode": 1005,
+        "date": "2026-12-23",
+        "notes": {
+          "es": [
+            "El perfil Tipo Apple se actualiza solo, sin desinstalar la app.",
+            "La app pide permiso de archivos de audio, así que vuelve a ver las grabaciones y las carpetas que ya estaban en el teléfono.",
+            "La pantalla de permisos tiene una fila nueva, Archivos de audio, por si le dices que no a la primera."
+          ]
+        }
+      },
+      {
+        "versionName": "1.0.4",
+        "versionCode": 1004,
+        "date": "2026-12-23",
+        "notes": {
+          "es": [
+            "Perfil Tipo Apple rehecho, con saturación y compresor de voz.",
+            "Dos efectos nuevos, con su casilla y sus ajustes: Saturación y Compresor de voz.",
+            "La fuente Sin procesar ahora dice si tu teléfono de verdad la tiene.",
+            "La grabación sigue aunque cierres las apps recientes.",
+            "Actualizador nuevo, igual al de Reloquence."
+          ]
+        }
+      }
+    ]
+  }
+}

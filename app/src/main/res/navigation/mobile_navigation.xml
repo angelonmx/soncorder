@@ -24,7 +24,12 @@
     <fragment
         android:id="@+id/navigation_updates"
         android:name="com.angelonmx.soncorder.ui.updates.UpdatesFragment"
-        android:label="@string/nav_title_updates" />
+        android:label="@string/nav_title_updates">
+        <argument
+            android:name="autoInstall"
+            android:defaultValue="false"
+            app:argType="boolean" />
+    </fragment>
 
     <fragment
         android:id="@+id/navigation_permissions"

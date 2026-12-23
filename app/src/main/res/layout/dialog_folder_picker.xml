@@ -23,4 +23,11 @@
         android:maxHeight="360dp"
         android:contentDescription="@string/folder_picker_list_desc" />
 
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/picker_new_folder"
+        style="@style/Widget.Material3.Button.TextButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/folders_new" />
+
 </LinearLayout>

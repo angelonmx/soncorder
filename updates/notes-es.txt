@@ -1,7 +1,5 @@
-Perfil Tipo Apple rehecho, con saturación y compresor de voz
-Dos efectos nuevos, con su casilla y sus ajustes: Saturación y Compresor de voz
-El perfil Tipo Apple ahora sí se actualiza solo al instalar, sin desinstalar
-Permiso nuevo de archivos de audio: vuelven a aparecer las grabaciones y carpetas que ya tenías
-La fuente "Sin procesar" ahora dice si tu teléfono de verdad la tiene
-La grabación sigue aunque cierres las apps recientes
-Actualizador nuevo, igual al de Reloquence
+Al abrir la app, si hay versión nueva sale un cuadro con Actualizar ahora o Ahora no
+Después de actualizar, la primera vez que abras te enseña lo que trae la versión
+Botón nuevo en Actualizaciones: Ver cambios de esta versión
+Las carpetas vacías ya no desaparecen de la lista
+La pestaña Carpetas entra directo a la carpeta principal: primero las carpetas y luego las grabaciones sueltas

@@ -134,16 +134,16 @@ class FoldersFragment : Fragment() {
                 .map { Entry.RecordingEntry(it) }
         }
 
-        val hasSubfolders = folders.folders.value.isNotEmpty()
-        if (!hasSubfolders) {
-            val rootRecordings = order.sort(recordings.filter { it.folder.isBlank() })
-            if (rootRecordings.isNotEmpty()) {
-                return rootRecordings.map { Entry.RecordingEntry(it) }
-            }
-        }
+        // La pantalla aterriza directo en lo que hay dentro de la carpeta
+        // principal: primero las carpetas que viven ahi, despues las
+        // grabaciones sueltas, en el orden elegido en Ajustes. No hay un nivel
+        // extra de "carpeta principal" que haya que abrir.
+        val subfolders = folders.childrenOf("").sorted().map { Entry.FolderEntry(it) }
+        val files = order
+            .sort(recordings.filter { it.folder.isBlank() })
+            .map { Entry.RecordingEntry(it) }
 
-        return listOf(Entry.FolderEntry(ROOT_FOLDER)) +
-            folders.folders.value.map { Entry.FolderEntry(it) }
+        return subfolders + files
     }
 
     private fun labelFor(folder: String): String =

@@ -41,6 +41,11 @@ class UpdatePrefs @Inject constructor(
         get() = prefs.getInt(KEY_SKIPPED, 0)
         set(value) = prefs.edit().putInt(KEY_SKIPPED, value).apply()
 
+    /** La version cuyo registro de cambios ya se leyo. Cero es nunca. */
+    var lastSeenVersionCode: Int
+        get() = prefs.getInt(KEY_LAST_SEEN, 0)
+        set(value) = prefs.edit().putInt(KEY_LAST_SEEN, value).apply()
+
     var pendingApkPath: String?
         get() = prefs.getString(KEY_PENDING_PATH, null)
         set(value) = prefs.edit().putString(KEY_PENDING_PATH, value).apply()
@@ -69,6 +74,7 @@ class UpdatePrefs @Inject constructor(
         const val KEY_CHECK_ON_START = "check_updates_on_start"
         private const val KEY_LAST_CHECK_AT = "updates_last_check_at"
         private const val KEY_SKIPPED = "updates_skipped_version_code"
+        private const val KEY_LAST_SEEN = "updates_last_seen_version_code"
         private const val KEY_PENDING_PATH = "updates_pending_apk_path"
         private const val KEY_PENDING_NAME = "updates_pending_version_name"
         private const val KEY_PENDING_CODE = "updates_pending_version_code"

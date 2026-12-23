@@ -175,6 +175,10 @@ class StartRecordingDialogFragment : DialogFragment() {
             ?: profileList.firstOrNull()
             ?: return
 
+        // la carpeta queda registrada aunque despues se borre la grabacion,
+        // asi una carpeta vacia sigue apareciendo en la lista
+        folders.remember(listOf(selectedFolder))
+
         val choice = Choice(
             name = name.ifBlank { null },
             folder = selectedFolder,

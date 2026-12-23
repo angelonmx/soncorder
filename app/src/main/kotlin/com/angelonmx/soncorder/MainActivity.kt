@@ -25,9 +25,11 @@ import androidx.navigation.ui.setupWithNavController
 import androidx.preference.PreferenceManager
 import dagger.hilt.android.AndroidEntryPoint
 import com.angelonmx.soncorder.common.ui.doOnApplyWindowInsets
+import com.angelonmx.soncorder.ui.updates.UpdateDialogs
+import com.angelonmx.soncorder.ui.updates.UpdatesFragment
+import com.angelonmx.soncorder.updates.PostUpdateChangelog
 import com.angelonmx.soncorder.updates.UpdateChecker
 import com.angelonmx.soncorder.updates.UpdatePrefs
-import com.google.android.material.snackbar.Snackbar
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -86,8 +88,8 @@ class MainActivity : AppCompatActivity() {
 
         PreferenceManager.setDefaultValues(this, R.xml.preferences, false)
 
-        checkUpdatesOnStart(navController)
         requestAudioPermissionIfNeeded()
+        if (savedInstanceState == null) showPostUpdateChangelog(navController)
     }
 
     /**
@@ -106,37 +108,49 @@ class MainActivity : AppCompatActivity() {
     }
 
     /**
-     * Si el usuario dejo activada la casilla de Ajustes, se busca una version
-     * nueva al abrir la app, como mucho una vez al dia. Si hay, se avisa con un
-     * boton para ir a la pantalla de actualizaciones; nunca se instala nada
-     * sin que el usuario lo pida.
+     * Al abrir la app, dos cosas en orden, como en Reloquence:
+     *
+     *  1. si la version instalada es nueva, se ensena una sola vez lo que trae;
+     *  2. cuando ese dialogo se cierra, se busca si hay otra actualizacion y se
+     *     avisa con el dialogo, con "Ahora no" delante.
+     *
+     * Nunca se instala nada sin que el usuario lo pida: "Actualizar ahora" abre
+     * la pantalla de actualizaciones y ahi arranca la descarga.
      */
-    private fun checkUpdatesOnStart(navController: NavController) {
+    private fun showPostUpdateChangelog(navController: NavController) {
+        val pendiente = PostUpdateChangelog.pending(this, updatePrefs)
+        if (pendiente == null) {
+            checkUpdatesOnLaunch(navController)
+            return
+        }
+        UpdateDialogs.changelog(this, pendiente) {
+            PostUpdateChangelog.acknowledge(updatePrefs)
+            checkUpdatesOnLaunch(navController)
+        }
+    }
+
+    private fun checkUpdatesOnLaunch(navController: NavController) {
         if (!updatePrefs.checkOnStart) return
 
-        val dayInMillis = 24L * 60 * 60 * 1000
-        val now = System.currentTimeMillis()
-        if (now - updatePrefs.lastCheckAt < dayInMillis) return
-
         lifecycleScope.launch {
-            when (val result = UpdateChecker.check(applicationContext)) {
-                is UpdateChecker.Result.Available -> {
-                    updatePrefs.lastCheckAt = now
-                    // si el usuario ya dijo "Ahora no" para esta version, no
-                    // se le vuelve a avisar al abrir
-                    if (result.info.versionCode == updatePrefs.skippedVersionCode) return@launch
-                    Snackbar.make(
-                        binding.root,
-                        getString(R.string.updates_start_available, result.info.versionName),
-                        Snackbar.LENGTH_LONG,
-                    ).setAction(R.string.updates_start_action) {
-                        navController.navigate(R.id.navigation_updates)
-                    }.show()
-                }
-
-                is UpdateChecker.Result.UpToDate -> updatePrefs.lastCheckAt = now
-                is UpdateChecker.Result.Failed -> Unit
-            }
+            val result = UpdateChecker.check(applicationContext)
+            updatePrefs.lastCheckAt = System.currentTimeMillis()
+            if (result !is UpdateChecker.Result.Available) return@launch
+            // si ya dijo "Ahora no" para esta version, no se le vuelve a
+            // avisar al abrir; la busqueda a mano si la ensena
+            if (result.info.versionCode == updatePrefs.skippedVersionCode) return@launch
+            val info = result.info
+            UpdateDialogs.updateAvailable(
+                this@MainActivity,
+                info,
+                onInstall = {
+                    navController.navigate(
+                        R.id.navigation_updates,
+                        Bundle().apply { putBoolean(UpdatesFragment.ARG_AUTO_INSTALL, true) },
+                    )
+                },
+                onLater = { updatePrefs.skippedVersionCode = info.versionCode },
+            )
         }
     }
 

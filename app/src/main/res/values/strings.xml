@@ -367,6 +367,11 @@
     <string name="upd_not_now">Ahora no</string>
     <string name="upd_install_now">Actualizar ahora</string>
     <string name="upd_install_action">Instalar la actualización</string>
+    <string name="upd_changelog_action">Ver cambios de esta versión</string>
+    <string name="upd_changelog_title">Registro de cambios versión %1$s</string>
+    <string name="upd_changelog_date">Fecha de publicación: %1$s</string>
+    <string name="upd_changelog_empty">No hay cambios anotados para esta versión.</string>
+    <string name="upd_close">Cerrar</string>
     <string name="upd_downloading">Descargando… %1$d%%</string>
     <string name="upd_downloading_unknown">Descargando…</string>
     <string name="upd_verifying">Comprobando la descarga…</string>
