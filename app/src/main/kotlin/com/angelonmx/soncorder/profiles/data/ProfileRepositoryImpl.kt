@@ -186,7 +186,7 @@ class ProfileRepositoryImpl @Inject constructor(
         const val KEY_SELECTED = "selected_profile_id"
         const val KEY_SEEDED = "seeded_defaults"
         const val KEY_BUILTINS_VERSION = "builtins_version"
-        const val BUILTINS_VERSION = 3
+        const val BUILTINS_VERSION = 4
         const val BUILTIN_TIPO_APPLE = "Tipo Apple"
     }
 }

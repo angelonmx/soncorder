@@ -159,10 +159,15 @@ data class RecordingProfile(
                 builtIn = true,
             ),
             /**
-             * Aproximacion al sonido de una nota de voz grabada en iPhone:
-             * graves recortados, cuerpo en los medios-bajos, presencia y un
-             * limitador que deja el nivel alto. No reproduce el procesamiento
-             * de Apple; es una cadena propia inspirada en ese sonido.
+             * Aproximacion al sonido de una nota de voz grabada en iPhone.
+             *
+             * La version anterior sonaba delgada: el paso alto en 110 Hz se
+             * comia el fondo de la voz y el ecualizador bajaba 150 y 400 Hz,
+             * justo donde esta el cuerpo. Esta cadena conserva esos graves
+             * bajos, empuja los medios-bajos, mantiene la presencia en 2.4 kHz
+             * y usa un poco mas de saturacion para dar armonicos. No reproduce
+             * el procesamiento de Apple; es una cadena propia inspirada en ese
+             * sonido.
              */
             RecordingProfile(
                 name = "Tipo Apple",
@@ -174,9 +179,15 @@ data class RecordingProfile(
                 audioSource = 9, // MediaRecorder.AudioSource.UNPROCESSED
                 effects = listOf(
                     // Cadena pensada para acercarse a una nota de voz de iPhone:
-                    // graves controlados, presencia marcada, saturacion ligera y
-                    // dos compresiones seguidas para que la voz quede pareja.
-                    EffectSettings.HighPass(enabled = true, cutoffHz = 110f),
+                    // cuerpo en los medios-bajos, presencia marcada, saturacion
+                    // que da armonicos y dos compresiones seguidas para que la
+                    // voz quede pareja.
+                    //
+                    // El paso alto baja a 75 Hz para no llevarse el fondo de la
+                    // voz, y el ecualizador sube 150 Hz y 400 Hz en vez de
+                    // bajarlos: ahi esta el cuerpo. El preamplificador de -2 dB
+                    // deja aire para esos medios-bajos antes de la saturacion.
+                    EffectSettings.HighPass(enabled = true, cutoffHz = 75f),
                     EffectSettings.NoiseGate(
                         enabled = true,
                         thresholdDb = -52f,
@@ -186,35 +197,35 @@ data class RecordingProfile(
                     ),
                     EffectSettings.Equalizer(
                         enabled = true,
-                        gainsDb = listOf(-3f, -3.5f, -1.5f, 1f, 3f, -1.5f, 1.5f, 0f),
-                        preampDb = -1f,
+                        gainsDb = listOf(0.5f, 2.5f, 1f, 0f, 2f, -1f, 1.5f, 0f),
+                        preampDb = -2f,
                     ),
                     EffectSettings.DeEsser(
                         enabled = true,
-                        centerHz = 7200f,
-                        thresholdDb = -26f,
-                        ratio = 3.5f,
+                        centerHz = 6800f,
+                        thresholdDb = -28f,
+                        ratio = 3f,
                     ),
-                    EffectSettings.Saturation(enabled = true, driveDb = 3f, mixPercent = 25),
+                    EffectSettings.Saturation(enabled = true, driveDb = 5f, mixPercent = 32),
                     EffectSettings.Compressor(
                         enabled = true,
-                        thresholdDb = -20f,
-                        ratio = 3f,
-                        attackMs = 8,
-                        releaseMs = 180,
-                        makeupDb = 5f,
+                        thresholdDb = -22f,
+                        ratio = 3.5f,
+                        attackMs = 12,
+                        releaseMs = 200,
+                        makeupDb = 6f,
                     ),
                     EffectSettings.VoiceCompressor(
                         enabled = true,
-                        thresholdDb = -12f,
+                        thresholdDb = -14f,
                         ratio = 2f,
-                        attackMs = 3,
-                        releaseMs = 90,
-                        makeupDb = 2f,
+                        attackMs = 4,
+                        releaseMs = 100,
+                        makeupDb = 2.5f,
                     ),
                     EffectSettings.AutoGain(
                         enabled = true,
-                        targetDb = -17f,
+                        targetDb = -16f,
                         maxGainDb = 12f,
                         speedMs = 500,
                     ),

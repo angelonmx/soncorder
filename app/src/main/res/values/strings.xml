@@ -38,8 +38,22 @@
     <string name="settings_app_version">Versión de la app</string>
     <string name="settings_app_flavor">Variante de la app</string>
     <string name="settings_build_type">Tipo de compilación</string>
-    <string name="notif_recording_in_progress">Grabación en curso</string>
-    <string name="notif_recording_paused">La grabación está en pausa</string>
+    <string name="notif_recording_in_progress">Grabando</string>
+    <string name="notif_recording_paused">Pausado</string>
+    <string name="notif_preparing">Preparando la grabación</string>
+    <string name="notif_nothing_recording">No hay grabación en curso</string>
+    <plurals name="notif_elapsed_hours">
+        <item quantity="one">%d hora</item>
+        <item quantity="other">%d horas</item>
+    </plurals>
+    <plurals name="notif_elapsed_minutes">
+        <item quantity="one">%d minuto</item>
+        <item quantity="other">%d minutos</item>
+    </plurals>
+    <plurals name="notif_elapsed_seconds">
+        <item quantity="one">%d segundo</item>
+        <item quantity="other">%d segundos</item>
+    </plurals>
     <string name="notif_action_pause">Pausar</string>
     <string name="notif_action_resume">Reanudar</string>
     <string name="notif_action_stop">Detener</string>

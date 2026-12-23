@@ -8,11 +8,11 @@
         "date": "2026-12-23",
         "notes": {
           "es": [
-            "La lista de carpetas ahora se lee del disco, no de lo que la app tenga apuntado.",
-            "Se refresca cada vez que abres Carpetas o el selector al grabar, y nota las carpetas que creaste, moviste o borraste por fuera.",
-            "Permiso nuevo de todas las carpetas, para ver también las vacías: sale un botón en Carpetas y una fila en Permisos.",
-            "Nueva carpeta ahora crea la carpeta de verdad en el teléfono.",
-            "Renombrar y borrar carpetas también actúan sobre el disco."
+            "El perfil Tipo Apple ahora tiene cuerpo: conserva los graves de la voz y sube la zona del pecho.",
+            "La notificación dice el estado real: Grabando con el tiempo, Pausado con el tiempo parado, o No hay grabación en curso.",
+            "La lista de carpetas se lee del disco y se refresca al abrir, así nota lo que crees, muevas o borres por fuera.",
+            "Permiso nuevo de todas las carpetas, para ver también las vacías.",
+            "Nueva carpeta ahora crea la carpeta de verdad en el teléfono."
           ]
         }
       },

@@ -16,4 +16,7 @@ interface RecordingNotificationsManager {
         supportsPausing: Boolean,
         elapsedMs: Long? = null,
     )
+
+    /** Quita la notificacion fija cuando ya no hay nada que avisar. */
+    fun cancelPersistentNotification()
 }

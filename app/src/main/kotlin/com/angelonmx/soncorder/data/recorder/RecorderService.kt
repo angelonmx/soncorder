@@ -38,12 +38,14 @@ class RecorderService : LifecycleService() {
             ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE else 0
 
         // we only move service to foreground after the recording was successfully started
+        // la notificacion arranca con el estado real, no con un "grabando" fijo
         try {
             ServiceCompat.startForeground(
                 this, PERSISTENT_NOTIFICATION_ID,
                 notificationsManager.buildPersistentNotification(
-                    RecordingState.Recording(false),
+                    recordAudioUseCase.state.value,
                     false,
+                    recordAudioUseCase.timer.value,
                 ), foregroundServiceType
             )
         } catch (e: Exception) {
@@ -58,10 +60,18 @@ class RecorderService : LifecycleService() {
             stopSelf()
         }
 
+        // cada cambio de estado repinta la notificacion: grabando, pausado o
+        // nada en curso
         lifecycleScope.launch {
-            recordAudioUseCase.state.collect {
-                if (it is RecordingState.Stopping) {
+            recordAudioUseCase.state.collect { estado ->
+                if (estado is RecordingState.Stopping) {
                     stopSelf()
+                } else {
+                    notificationsManager.updateNotification(
+                        estado,
+                        this@RecorderService.supportsPausing,
+                        recordAudioUseCase.timer.value,
+                    )
                 }
             }
         }
@@ -74,16 +84,20 @@ class RecorderService : LifecycleService() {
             recordAudioUseCase.state.value, supportsPausing, recordAudioUseCase.timer.value
         )
 
-        // la duracion en la notificacion, segundo a segundo
+        // la duracion en la notificacion, segundo a segundo, solo mientras hay
+        // grabacion o pausa (al parar el cronometro vuelve a cero y no debe
+        // repintar la notificacion)
         lifecycleScope.launch {
             var lastSecond = -1L
             recordAudioUseCase.timer.collect { millis ->
+                val estado = recordAudioUseCase.state.value
+                if (estado !is RecordingState.Recording && estado !is RecordingState.Paused) {
+                    return@collect
+                }
                 val second = millis / 1000
                 if (second != lastSecond) {
                     lastSecond = second
-                    notificationsManager.updateNotification(
-                        recordAudioUseCase.state.value, supportsPausing, millis,
-                    )
+                    notificationsManager.updateNotification(estado, supportsPausing, millis)
                 }
             }
         }
@@ -109,6 +123,10 @@ class RecorderService : LifecycleService() {
 
     override fun onDestroy() {
         super.onDestroy()
+
+        // al terminar no debe quedar ninguna notificacion diciendo "grabando"
+        ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
+        notificationsManager.cancelPersistentNotification()
 
         recordAudioUseCase.onDestroy()
     }

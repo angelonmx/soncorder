@@ -129,23 +129,34 @@ class RecordingNotificationsManagerImpl @Inject constructor(
         )
     }
 
+    /** Quita la notificacion fija. Se llama cuando el servicio termina. */
+    override fun cancelPersistentNotification() {
+        NotificationManagerCompat.from(context).cancel(PERSISTENT_NOTIFICATION_ID)
+    }
+
     fun buildPersistentNotification(
         state: RecordingState,
         supportsPausing: Boolean,
         elapsedMs: Long? = null,
     ): Notification {
-        val titleText = when (state) {
-            is RecordingState.Recording -> context.getString(R.string.notif_recording_in_progress)
-            is RecordingState.Paused -> context.getString(R.string.notif_recording_paused)
-            else -> ""
+        val recording = state is RecordingState.Recording
+        val paused = state is RecordingState.Paused
+        val active = recording || paused
+
+        // la notificacion dice lo que de verdad esta pasando: grabando, pausado
+        // o nada en curso. Nunca un estado fijo.
+        val titleText = when {
+            recording -> context.getString(R.string.notif_recording_in_progress)
+            paused -> context.getString(R.string.notif_recording_paused)
+            state is RecordingState.Preparing -> context.getString(R.string.notif_preparing)
+            else -> context.getString(R.string.notif_nothing_recording)
         }
 
-        val recPauseToggleActionText = when (state) {
-            is RecordingState.Recording -> context.getString(R.string.notif_action_pause)
-            is RecordingState.Paused -> context.getString(R.string.notif_action_resume)
+        val recPauseToggleActionText = when {
+            recording -> context.getString(R.string.notif_action_pause)
+            paused -> context.getString(R.string.notif_action_resume)
             else -> ""
         }
-
 
         val notificationB = NotificationCompat.Builder(context, REC_IN_PROGRESS_CHANNEL_ID)
             // Create the notification to display while the service is running
@@ -153,11 +164,9 @@ class RecordingNotificationsManagerImpl @Inject constructor(
             .setSmallIcon(R.drawable.ic_microphone)
             .setContentTitle(titleText)
             .apply {
-                // la duracion se ve en la propia notificacion
-                if (elapsedMs != null) {
-                    setContentText(context.getString(R.string.notif_elapsed, formatElapsed(elapsedMs)))
-                    setShowWhen(false)
-                }
+                // la duracion solo tiene sentido mientras hay grabacion o pausa
+                if (active && elapsedMs != null) setContentText(elapsedWords(elapsedMs))
+                setShowWhen(false)
             }
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
             .setPriority(NotificationCompat.PRIORITY_LOW)
@@ -172,42 +181,54 @@ class RecordingNotificationsManagerImpl @Inject constructor(
                 )
             )
 
-        // todo: make it always once we re-implement recording with a lower-level api
-        if (supportsPausing) {
-            val toggleRecPauseIntent =
-                Intent(RecordingControlBroadcastReceiver.ACTION_PAUSE_OR_RESUME)
-            notificationB.addAction(
-                R.drawable.ic_pause,
-                recPauseToggleActionText,
-                PendingIntent.getBroadcast(
-                    context,
-                    0,
-                    toggleRecPauseIntent,
-                    PendingIntent.FLAG_IMMUTABLE
+        // los botones solo sirven si de verdad hay una grabacion
+        if (active) {
+            // todo: make it always once we re-implement recording with a lower-level api
+            if (supportsPausing) {
+                val toggleRecPauseIntent =
+                    Intent(RecordingControlBroadcastReceiver.ACTION_PAUSE_OR_RESUME)
+                notificationB.addAction(
+                    R.drawable.ic_pause,
+                    recPauseToggleActionText,
+                    PendingIntent.getBroadcast(
+                        context,
+                        0,
+                        toggleRecPauseIntent,
+                        PendingIntent.FLAG_IMMUTABLE
+                    )
                 )
+            }
+
+            val stopIntent = Intent(RecordingControlBroadcastReceiver.ACTION_STOP)
+            notificationB.addAction(
+                R.drawable.ic_stop,
+                context.getString(R.string.notif_action_stop),
+                PendingIntent.getBroadcast(context, 0, stopIntent, PendingIntent.FLAG_IMMUTABLE)
             )
         }
-
-        val stopIntent = Intent(RecordingControlBroadcastReceiver.ACTION_STOP)
-        notificationB.addAction(
-            R.drawable.ic_stop,
-            context.getString(R.string.notif_action_stop),
-            PendingIntent.getBroadcast(context, 0, stopIntent, PendingIntent.FLAG_IMMUTABLE)
-        )
 
         return notificationB.build()
     }
 
-    private fun formatElapsed(millis: Long): String {
+    /**
+     * El tiempo en palabras: "1 hora 5 minutos 3 segundos", "24 minutos 30
+     * segundos", "8 segundos".
+     */
+    private fun elapsedWords(millis: Long): String {
         val totalSeconds = (millis / 1000).coerceAtLeast(0)
         val hours = totalSeconds / 3600
         val minutes = (totalSeconds % 3600) / 60
         val seconds = totalSeconds % 60
-        return if (hours > 0) {
-            String.format(java.util.Locale.getDefault(), "%d:%02d:%02d", hours, minutes, seconds)
-        } else {
-            String.format(java.util.Locale.getDefault(), "%d:%02d", minutes, seconds)
+        val parts = mutableListOf<String>()
+        if (hours > 0) parts.add(amount(R.plurals.notif_elapsed_hours, hours))
+        if (minutes > 0) parts.add(amount(R.plurals.notif_elapsed_minutes, minutes))
+        if (seconds > 0 || parts.isEmpty()) {
+            parts.add(amount(R.plurals.notif_elapsed_seconds, seconds))
         }
+        return parts.joinToString(" ")
     }
+
+    private fun amount(id: Int, value: Long): String =
+        context.resources.getQuantityString(id, value.toInt(), value.toInt())
 
 }

@@ -200,6 +200,16 @@ class RecordAudioUseCase @Inject constructor(
     }
 
     fun stop(): Job {
+        // si no hay grabacion en curso no hay nada que detener, y tocar el
+        // grabador sin inicializar tumbaria la app (por ejemplo desde el boton
+        // de una notificacion vieja)
+        if (state.value is RecordingState.Idle || state.value is RecordingState.Stopping) {
+            return scope.launch { }
+        }
+        if (!::recorder.isInitialized) {
+            return scope.launch { }
+        }
+
         amplitudeVizUpdateJob?.cancel()
         stopwatch.stop()
 
