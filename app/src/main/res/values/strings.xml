@@ -337,12 +337,52 @@
     <string name="updates_start_available">Hay una versión nueva de SonCorder: %1$s.</string>
     <string name="updates_start_action">Ver</string>
 
+    <!-- Pantalla de actualizaciones, igual que la de Reloquence -->
+    <string name="upd_title">Actualizaciones</string>
+    <string name="upd_check_now">Buscar actualizaciones</string>
+    <string name="upd_current_version">Versión tuya actual</string>
+    <string name="upd_current_code">Código de la versión</string>
+    <string name="upd_edition">Edición</string>
+    <string name="upd_edition_full">Completa</string>
+    <string name="upd_installed_architecture">Arquitectura instalada</string>
+    <string name="upd_device_architecture">Arquitectura de tu dispositivo</string>
+    <string name="upd_device_architecture_line">Arquitectura de tu dispositivo: %1$s</string>
+    <string name="upd_download_architecture">Arquitectura de la descarga</string>
+    <string name="upd_architecture_specific">versión de la arquitectura</string>
+    <string name="upd_architecture_universal">original</string>
+    <string name="upd_architecture_value">%1$s (%2$s)</string>
+    <string name="upd_architecture_unknown">—</string>
+    <string name="upd_check_on_launch">Verificar actualizaciones al iniciar la aplicación</string>
+    <string name="upd_checking">Buscando actualizaciones…</string>
+    <string name="upd_up_to_date">Ya tienes la última versión.</string>
+    <string name="upd_available">Actualización disponible: %1$s</string>
+    <string name="upd_available_title">Actualización disponible</string>
+    <string name="upd_new_version">Versión a la que se va a actualizar: %1$s</string>
+    <string name="upd_version_code_line">Código de la versión: %1$d</string>
+    <string name="upd_release_date">Fecha de lanzamiento: %1$s</string>
+    <string name="upd_apk_size">Peso: %1$s</string>
+    <string name="upd_download_line">Versión a descargar: %1$s</string>
+    <string name="upd_download_full">completa (%1$s)</string>
+    <string name="upd_changes_title">Registro de cambios:</string>
+    <string name="upd_not_now">Ahora no</string>
+    <string name="upd_install_now">Actualizar ahora</string>
+    <string name="upd_install_action">Instalar la actualización</string>
+    <string name="upd_downloading">Descargando… %1$d%%</string>
+    <string name="upd_downloading_unknown">Descargando…</string>
+    <string name="upd_verifying">Comprobando la descarga…</string>
+    <string name="upd_installing">Abriendo el instalador…</string>
+    <string name="upd_permission">Permite instalar apps desde esta fuente y vuelve a intentarlo.</string>
+
     <string name="effect_high_pass">Filtro paso alto</string>
     <string name="effect_compressor">Compresor</string>
     <string name="effect_auto_gain">Control automático de ganancia</string>
     <string name="effect_de_esser">Desesibilizador</string>
     <string name="effect_noise_gate">Supresión de ruido</string>
     <string name="effect_silence_remover">Eliminador de silencios</string>
+    <string name="effect_saturation">Saturación</string>
+    <string name="effect_voice_compressor">Compresor de voz</string>
+    <string name="effect_drive_db">Cuánto satura</string>
+    <string name="effect_mix_percent">Mezcla</string>
 
     <string name="effect_cutoff_hz">Frecuencia de corte</string>
     <string name="effect_threshold_db">Umbral</string>

@@ -4,6 +4,7 @@ import kotlin.math.abs
 import kotlin.math.exp
 import kotlin.math.pow
 import kotlin.math.sqrt
+import kotlin.math.tanh
 
 /** Filtro paso alto por canal, para quitar el retumbe. */
 class HighPassProcessor(
@@ -36,6 +37,22 @@ class CompressorProcessor(
     private val settings: EffectSettings.Compressor,
     sampleRate: Int,
 ) : AudioProcessor {
+
+    /** La segunda etapa de compresion usa el mismo procesador. */
+    constructor(
+        settings: EffectSettings.VoiceCompressor,
+        sampleRate: Int,
+    ) : this(
+        EffectSettings.Compressor(
+            enabled = settings.enabled,
+            thresholdDb = settings.thresholdDb,
+            ratio = settings.ratio,
+            attackMs = settings.attackMs,
+            releaseMs = settings.releaseMs,
+            makeupDb = settings.makeupDb,
+        ),
+        sampleRate,
+    )
 
     private val clean = settings.sanitized()
     private val thresholdLinear = 10f.pow(clean.thresholdDb / 20f)
@@ -247,5 +264,30 @@ class SilenceDetector(
 
         quietSamples += frames
         return quietSamples <= holdBlocks
+    }
+}
+
+/** Saturacion suave con mezcla: agrega armonicos sin subir el volumen. */
+class SaturationProcessor(
+    private val settings: EffectSettings.Saturation,
+) : AudioProcessor {
+
+    private val clean = settings.sanitized()
+    private val driveLinear = 10f.pow(clean.driveDb / 20f)
+    private val mix = clean.mixPercent / 100f
+
+    // compensa la subida de nivel que mete el drive, para que la mezcla no
+    // cambie el volumen de la grabacion
+    private val outputTrim = 1f / (1f + clean.driveDb / 12f)
+
+    override fun process(buffer: FloatArray, frames: Int, channels: Int) {
+        for (frame in 0 until frames) {
+            val base = frame * channels
+            for (channel in 0 until channels) {
+                val dry = buffer[base + channel]
+                val wet = tanh(dry * driveLinear) * outputTrim
+                buffer[base + channel] = (dry * (1f - mix) + wet * mix).coerceIn(-1f, 1f)
+            }
+        }
     }
 }

@@ -135,6 +135,9 @@ class StartRecordingDialogFragment : DialogFragment() {
                         is EffectSettings.DeEsser -> getString(R.string.effect_de_esser)
                         is EffectSettings.NoiseGate -> getString(R.string.effect_noise_gate)
                         is EffectSettings.SilenceRemover -> getString(R.string.effect_silence_remover)
+                        is EffectSettings.Saturation -> getString(R.string.effect_saturation)
+                        is EffectSettings.VoiceCompressor ->
+                            getString(R.string.effect_voice_compressor)
                     }
                 )
             }

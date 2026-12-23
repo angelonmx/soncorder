@@ -173,26 +173,53 @@ data class RecordingProfile(
                 channels = AudioChannels.MONO,
                 audioSource = 9, // MediaRecorder.AudioSource.UNPROCESSED
                 effects = listOf(
-                    EffectSettings.HighPass(enabled = true, cutoffHz = 90f),
-                    // la supresion de ruido va apagada en este perfil, como se pidio
-                    EffectSettings.NoiseGate(enabled = false),
+                    // Cadena pensada para acercarse a una nota de voz de iPhone:
+                    // graves controlados, presencia marcada, saturacion ligera y
+                    // dos compresiones seguidas para que la voz quede pareja.
+                    EffectSettings.HighPass(enabled = true, cutoffHz = 110f),
+                    EffectSettings.NoiseGate(
+                        enabled = true,
+                        thresholdDb = -52f,
+                        depthDb = 8f,
+                        attackMs = 5,
+                        releaseMs = 250,
+                    ),
                     EffectSettings.Equalizer(
                         enabled = true,
-                        gainsDb = listOf(-6f, 2f, -2f, 0.5f, 2f, 1f, 0.5f, -4f),
-                        preampDb = 0f,
+                        gainsDb = listOf(-3f, -3.5f, -1.5f, 1f, 3f, -1.5f, 1.5f, 0f),
+                        preampDb = -1f,
                     ),
-                    EffectSettings.DeEsser(enabled = true, centerHz = 7500f, thresholdDb = -24f, ratio = 3f),
+                    EffectSettings.DeEsser(
+                        enabled = true,
+                        centerHz = 7200f,
+                        thresholdDb = -26f,
+                        ratio = 3.5f,
+                    ),
+                    EffectSettings.Saturation(enabled = true, driveDb = 3f, mixPercent = 25),
                     EffectSettings.Compressor(
                         enabled = true,
-                        thresholdDb = -18f,
+                        thresholdDb = -20f,
                         ratio = 3f,
-                        attackMs = 10,
-                        releaseMs = 150,
-                        makeupDb = 4f,
+                        attackMs = 8,
+                        releaseMs = 180,
+                        makeupDb = 5f,
                     ),
-                    EffectSettings.AutoGain(enabled = true, targetDb = -18f, maxGainDb = 6f, speedMs = 400),
-                    EffectSettings.Limiter(enabled = true, thresholdDb = -1f, releaseMs = 80),
-                    // el eliminador de silencios tambien va apagado
+                    EffectSettings.VoiceCompressor(
+                        enabled = true,
+                        thresholdDb = -12f,
+                        ratio = 2f,
+                        attackMs = 3,
+                        releaseMs = 90,
+                        makeupDb = 2f,
+                    ),
+                    EffectSettings.AutoGain(
+                        enabled = true,
+                        targetDb = -17f,
+                        maxGainDb = 12f,
+                        speedMs = 500,
+                    ),
+                    EffectSettings.Limiter(enabled = true, thresholdDb = -1f, releaseMs = 70),
+                    // el eliminador de silencios va apagado en este perfil
                     EffectSettings.SilenceRemover(enabled = false),
                 ),
                 builtIn = true,

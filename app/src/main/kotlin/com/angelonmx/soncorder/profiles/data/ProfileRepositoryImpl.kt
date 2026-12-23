@@ -32,6 +32,24 @@ class ProfileRepositoryImpl @Inject constructor(
     override val selectedProfileId: StateFlow<String?> = _selectedProfileId.asStateFlow()
 
     init {
+        // La cadena del perfil "Tipo Apple" cambio: se refresca ese perfil de
+        // fabrica una sola vez, sin tocar los demas ni las copias del usuario.
+        if (prefs.getInt(KEY_BUILTINS_VERSION, 1) < BUILTINS_VERSION) {
+            val nuevo = RecordingProfile.defaults()
+                .firstOrNull { it.name == BUILTIN_TIPO_APPLE }
+            if (nuevo != null) {
+                val refrescados = _profiles.value.map { actual ->
+                    if (actual.builtIn && actual.name == BUILTIN_TIPO_APPLE) {
+                        actual.copy(effects = nuevo.effects, audioSource = nuevo.audioSource)
+                    } else {
+                        actual
+                    }
+                }
+                update(refrescados)
+            }
+            prefs.edit().putInt(KEY_BUILTINS_VERSION, BUILTINS_VERSION).apply()
+        }
+
         if (!prefs.getBoolean(KEY_SEEDED, false)) {
             persist(_profiles.value)
             prefs.edit().putBoolean(KEY_SEEDED, true).apply()
@@ -159,5 +177,8 @@ class ProfileRepositoryImpl @Inject constructor(
         const val KEY_PROFILES = "profiles"
         const val KEY_SELECTED = "selected_profile_id"
         const val KEY_SEEDED = "seeded_defaults"
+        const val KEY_BUILTINS_VERSION = "builtins_version"
+        const val BUILTINS_VERSION = 2
+        const val BUILTIN_TIPO_APPLE = "Tipo Apple"
     }
 }

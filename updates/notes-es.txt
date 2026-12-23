@@ -1,0 +1,5 @@
+Perfil Tipo Apple rehecho, con saturación y compresor de voz
+Dos efectos nuevos, con su casilla y sus ajustes: Saturación y Compresor de voz
+La fuente "Sin procesar" ahora dice si tu teléfono de verdad la tiene
+La grabación sigue aunque cierres las apps recientes
+Actualizador nuevo, igual al de Reloquence

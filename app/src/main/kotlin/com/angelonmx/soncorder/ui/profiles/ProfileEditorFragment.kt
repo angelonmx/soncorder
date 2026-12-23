@@ -544,6 +544,93 @@ class ProfileEditorFragment : Fragment() {
                 )
             )
         }
+
+        val saturation = effectOf<EffectSettings.Saturation>() ?: EffectSettings.Saturation()
+        effectCard(
+            title = getString(R.string.effect_saturation),
+            enabled = saturation.enabled,
+            onToggle = { enabled -> updateEffect(saturation.copy(enabled = enabled)) },
+        ) { content ->
+            content.addView(
+                sliderRow(
+                    label = getString(R.string.effect_drive_db),
+                    min = EffectSettings.Saturation.MIN_DRIVE_DB.toInt(),
+                    max = EffectSettings.Saturation.MAX_DRIVE_DB.toInt(),
+                    initial = saturation.driveDb.toInt(),
+                    unit = "dB",
+                    onChange = { value -> updateEffect(saturation.copy(driveDb = value.toFloat())) },
+                )
+            )
+            content.addView(
+                sliderRow(
+                    label = getString(R.string.effect_mix_percent),
+                    min = EffectSettings.Saturation.MIN_MIX_PERCENT,
+                    max = EffectSettings.Saturation.MAX_MIX_PERCENT,
+                    initial = saturation.mixPercent,
+                    unit = "%",
+                    onChange = { value -> updateEffect(saturation.copy(mixPercent = value)) },
+                )
+            )
+        }
+
+        val voiceCompressor =
+            effectOf<EffectSettings.VoiceCompressor>() ?: EffectSettings.VoiceCompressor()
+        effectCard(
+            title = getString(R.string.effect_voice_compressor),
+            enabled = voiceCompressor.enabled,
+            onToggle = { enabled -> updateEffect(voiceCompressor.copy(enabled = enabled)) },
+        ) { content ->
+            content.addView(
+                sliderRow(
+                    label = getString(R.string.effect_threshold_db),
+                    min = EffectSettings.VoiceCompressor.MIN_THRESHOLD_DB.toInt(),
+                    max = EffectSettings.VoiceCompressor.MAX_THRESHOLD_DB.toInt(),
+                    initial = voiceCompressor.thresholdDb.toInt(),
+                    unit = "dB",
+                    onChange = { value -> updateEffect(voiceCompressor.copy(thresholdDb = value.toFloat())) },
+                )
+            )
+            content.addView(
+                sliderRow(
+                    label = getString(R.string.effect_ratio),
+                    min = EffectSettings.VoiceCompressor.MIN_RATIO.toInt(),
+                    max = EffectSettings.VoiceCompressor.MAX_RATIO.toInt(),
+                    initial = voiceCompressor.ratio.toInt(),
+                    unit = ":1",
+                    onChange = { value -> updateEffect(voiceCompressor.copy(ratio = value.toFloat())) },
+                )
+            )
+            content.addView(
+                sliderRow(
+                    label = getString(R.string.effect_attack_ms),
+                    min = EffectSettings.VoiceCompressor.MIN_ATTACK_MS,
+                    max = EffectSettings.VoiceCompressor.MAX_ATTACK_MS,
+                    initial = voiceCompressor.attackMs,
+                    unit = "ms",
+                    onChange = { value -> updateEffect(voiceCompressor.copy(attackMs = value)) },
+                )
+            )
+            content.addView(
+                sliderRow(
+                    label = getString(R.string.effect_release_ms),
+                    min = EffectSettings.VoiceCompressor.MIN_RELEASE_MS,
+                    max = EffectSettings.VoiceCompressor.MAX_RELEASE_MS,
+                    initial = voiceCompressor.releaseMs,
+                    unit = "ms",
+                    onChange = { value -> updateEffect(voiceCompressor.copy(releaseMs = value)) },
+                )
+            )
+            content.addView(
+                sliderRow(
+                    label = getString(R.string.effect_makeup_db),
+                    min = EffectSettings.VoiceCompressor.MIN_MAKEUP_DB.toInt(),
+                    max = EffectSettings.VoiceCompressor.MAX_MAKEUP_DB.toInt(),
+                    initial = voiceCompressor.makeupDb.toInt(),
+                    unit = "dB",
+                    onChange = { value -> updateEffect(voiceCompressor.copy(makeupDb = value.toFloat())) },
+                )
+            )
+        }
     }
 
     private inline fun <reified T : EffectSettings> effectOf(): T? =
@@ -551,9 +638,12 @@ class ProfileEditorFragment : Fragment() {
 
     /** Cambia el efecto del mismo tipo y deja los demas como estan. */
     private fun updateEffect(effect: EffectSettings) {
-        current = current?.copy(
-            effects = current!!.effects.map {
-                if (it::class == effect::class) effect else it
+        val effects = current?.effects ?: return
+        current = current!!.copy(
+            effects = if (effects.any { it::class == effect::class }) {
+                effects.map { if (it::class == effect::class) effect else it }
+            } else {
+                effects + effect
             }
         )
     }

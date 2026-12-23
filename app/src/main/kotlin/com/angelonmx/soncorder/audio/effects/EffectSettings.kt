@@ -197,6 +197,66 @@ sealed class EffectSettings {
         }
     }
 
+    /**
+     * Saturacion suave: empuja la senal contra una curva suave y agrega
+     * armonicos. Le da cuerpo y presencia a la voz sin subir el volumen, como
+     * la etapa de entrada de un micro de estudio.
+     */
+    data class Saturation(
+        override val enabled: Boolean = false,
+        val driveDb: Float = 3f,
+        val mixPercent: Int = 30,
+    ) : EffectSettings() {
+
+        fun sanitized(): Saturation = copy(
+            driveDb = driveDb.coerceIn(MIN_DRIVE_DB, MAX_DRIVE_DB),
+            mixPercent = mixPercent.coerceIn(MIN_MIX_PERCENT, MAX_MIX_PERCENT),
+        )
+
+        companion object {
+            const val MIN_DRIVE_DB = 0f
+            const val MAX_DRIVE_DB = 18f
+            const val MIN_MIX_PERCENT = 0
+            const val MAX_MIX_PERCENT = 100
+        }
+    }
+
+    /**
+     * Segunda etapa de compresion. Va despues del compresor normal y trabaja
+     * mas suave y mas rapida, para emparejar la voz sin que se oiga bombeo.
+     * Es la idea de las dos compresiones seguidas del audio de iPhone.
+     */
+    data class VoiceCompressor(
+        override val enabled: Boolean = false,
+        val thresholdDb: Float = -14f,
+        val ratio: Float = 2f,
+        val attackMs: Int = 3,
+        val releaseMs: Int = 90,
+        val makeupDb: Float = 2f,
+    ) : EffectSettings() {
+
+        fun sanitized(): VoiceCompressor = copy(
+            thresholdDb = thresholdDb.coerceIn(MIN_THRESHOLD_DB, MAX_THRESHOLD_DB),
+            ratio = ratio.coerceIn(MIN_RATIO, MAX_RATIO),
+            attackMs = attackMs.coerceIn(MIN_ATTACK_MS, MAX_ATTACK_MS),
+            releaseMs = releaseMs.coerceIn(MIN_RELEASE_MS, MAX_RELEASE_MS),
+            makeupDb = makeupDb.coerceIn(MIN_MAKEUP_DB, MAX_MAKEUP_DB),
+        )
+
+        companion object {
+            const val MIN_THRESHOLD_DB = -48f
+            const val MAX_THRESHOLD_DB = 0f
+            const val MIN_RATIO = 1f
+            const val MAX_RATIO = 20f
+            const val MIN_ATTACK_MS = 1
+            const val MAX_ATTACK_MS = 200
+            const val MIN_RELEASE_MS = 20
+            const val MAX_RELEASE_MS = 1000
+            const val MIN_MAKEUP_DB = 0f
+            const val MAX_MAKEUP_DB = 24f
+        }
+    }
+
     companion object {
         /** Todos los efectos que la app sabe procesar, apagados. */
         fun defaults(): List<EffectSettings> = listOf(
@@ -208,6 +268,8 @@ sealed class EffectSettings {
             AutoGain(),
             Limiter(),
             SilenceRemover(),
+            Saturation(),
+            VoiceCompressor(),
         )
 
         fun hasAnyEnabled(effects: List<EffectSettings>): Boolean = effects.any { it.enabled }

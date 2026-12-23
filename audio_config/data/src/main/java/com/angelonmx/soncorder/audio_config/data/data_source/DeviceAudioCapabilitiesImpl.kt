@@ -347,11 +347,22 @@ class DeviceAudioCapabilitiesImpl @Inject constructor(
         // todo: make sure default is used if updating from prev version were this
         //  was available
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            // Si el telefono no tiene la via sin procesar, Android graba con la
+            // entrada predeterminada sin avisar. Se pregunta al sistema para
+            // poder decirlo en la descripcion de la fuente.
+            val soportaSinProcesar = runCatching {
+                (context.getSystemService(AUDIO_SERVICE) as AudioManager)
+                    .getProperty(AudioManager.PROPERTY_SUPPORT_AUDIO_SOURCE_UNPROCESSED)
+            }.getOrNull() == "true"
             add(
                 AudioSourceOption(
                     MediaRecorder.AudioSource.UNPROCESSED,
                     "Sin procesar",
-                    "Sin procesamiento si el teléfono lo permite; si no, usa la entrada predeterminada"
+                    if (soportaSinProcesar) {
+                        "Este teléfono sí da la vía sin procesar: la grabación no pasa por la ganancia automática, la supresión de ruido ni la cancelación de eco del sistema"
+                    } else {
+                        "Este teléfono no reporta la vía sin procesar. Si no la tiene, Android graba con el micrófono predeterminado, que sí puede procesar el audio"
+                    }
                 )
             )
         }

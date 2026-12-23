@@ -98,6 +98,9 @@ class MainActivity : AppCompatActivity() {
             when (val result = UpdateChecker.check(applicationContext)) {
                 is UpdateChecker.Result.Available -> {
                     updatePrefs.lastCheckAt = now
+                    // si el usuario ya dijo "Ahora no" para esta version, no
+                    // se le vuelve a avisar al abrir
+                    if (result.info.versionCode == updatePrefs.skippedVersionCode) return@launch
                     Snackbar.make(
                         binding.root,
                         getString(R.string.updates_start_available, result.info.versionName),

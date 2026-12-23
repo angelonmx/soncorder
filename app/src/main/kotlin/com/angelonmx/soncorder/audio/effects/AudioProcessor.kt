@@ -119,7 +119,13 @@ class EffectChain(
         effects.filterIsInstance<EffectSettings.DeEsser>()
             .firstOrNull { it.enabled }
             ?.let { add(DeEsserProcessor(it, sampleRate)) }
+        effects.filterIsInstance<EffectSettings.Saturation>()
+            .firstOrNull { it.enabled }
+            ?.let { add(SaturationProcessor(it)) }
         effects.filterIsInstance<EffectSettings.Compressor>()
+            .firstOrNull { it.enabled }
+            ?.let { add(CompressorProcessor(it, sampleRate)) }
+        effects.filterIsInstance<EffectSettings.VoiceCompressor>()
             .firstOrNull { it.enabled }
             ?.let { add(CompressorProcessor(it, sampleRate)) }
         effects.filterIsInstance<EffectSettings.AutoGain>()

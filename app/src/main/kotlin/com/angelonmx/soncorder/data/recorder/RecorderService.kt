@@ -24,6 +24,9 @@ class RecorderService : LifecycleService() {
     @Inject
     lateinit var notificationsManager: RecordingNotificationsManagerImpl
 
+    /** Si el perfil permite pausar; se guarda para repintar la notificacion. */
+    private var supportsPausing = false
+
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         super.onStartCommand(intent, flags, startId)
 
@@ -64,6 +67,7 @@ class RecorderService : LifecycleService() {
         }
 
         val supportsPausing = recordAudioUseCase.start()
+        this.supportsPausing = supportsPausing
 
         // update to add pause btn if supported
         notificationsManager.updateNotification(
@@ -87,6 +91,21 @@ class RecorderService : LifecycleService() {
         return START_NOT_STICKY
     }
 
+
+    /**
+     * Si el usuario cierra las apps recientes, la grabacion sigue: el servicio
+     * se queda en primer plano y solo se detiene cuando el usuario la para.
+     */
+    override fun onTaskRemoved(rootIntent: Intent?) {
+        super.onTaskRemoved(rootIntent)
+        if (recordAudioUseCase.state.value !is RecordingState.Stopping) {
+            notificationsManager.updateNotification(
+                recordAudioUseCase.state.value,
+                supportsPausing,
+                recordAudioUseCase.timer.value,
+            )
+        }
+    }
 
     override fun onDestroy() {
         super.onDestroy()

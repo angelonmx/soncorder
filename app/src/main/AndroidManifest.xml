@@ -96,7 +96,12 @@
             android:exported="false"
             android:description="@string/rec_service_desc"
             android:foregroundServiceType="microphone"
+            android:stopWithTask="false"
             />
+
+        <receiver
+            android:name=".updates.UpdateInstallReceiver"
+            android:exported="false" />
 
         <service
             android:name=".data.playback.PlaybackService"

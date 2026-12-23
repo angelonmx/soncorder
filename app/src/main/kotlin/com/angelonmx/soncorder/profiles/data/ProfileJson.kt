@@ -36,6 +36,8 @@ object ProfileJson {
     private const val TYPE_DE_ESSER = "deEsser"
     private const val TYPE_NOISE_GATE = "noiseGate"
     private const val TYPE_SILENCE_REMOVER = "silenceRemover"
+    private const val TYPE_SATURATION = "saturation"
+    private const val TYPE_VOICE_COMPRESSOR = "voiceCompressor"
 
     fun toJson(profile: RecordingProfile): JSONObject = JSONObject().apply {
         put(KEY_ID, profile.id)
@@ -141,6 +143,23 @@ object ProfileJson {
                     put("thresholdDb", effect.thresholdDb.toDouble())
                     put("holdMs", effect.holdMs)
                 })
+
+                is EffectSettings.Saturation -> array.put(JSONObject().apply {
+                    put(EFFECT_TYPE, TYPE_SATURATION)
+                    put(EFFECT_ENABLED, effect.enabled)
+                    put("driveDb", effect.driveDb.toDouble())
+                    put("mixPercent", effect.mixPercent)
+                })
+
+                is EffectSettings.VoiceCompressor -> array.put(JSONObject().apply {
+                    put(EFFECT_TYPE, TYPE_VOICE_COMPRESSOR)
+                    put(EFFECT_ENABLED, effect.enabled)
+                    put("thresholdDb", effect.thresholdDb.toDouble())
+                    put("ratio", effect.ratio.toDouble())
+                    put("attackMs", effect.attackMs)
+                    put("releaseMs", effect.releaseMs)
+                    put("makeupDb", effect.makeupDb.toDouble())
+                })
             }
         }
         return array
@@ -157,6 +176,8 @@ object ProfileJson {
         var deEsser: EffectSettings.DeEsser? = null
         var noiseGate: EffectSettings.NoiseGate? = null
         var silenceRemover: EffectSettings.SilenceRemover? = null
+        var saturation: EffectSettings.Saturation? = null
+        var voiceCompressor: EffectSettings.VoiceCompressor? = null
 
         for (index in 0 until array.length()) {
             val item = array.optJSONObject(index) ?: continue
@@ -238,6 +259,25 @@ object ProfileJson {
                         holdMs = item.optInt("holdMs", 300),
                     ).sanitized()
                 }
+
+                TYPE_SATURATION -> {
+                    saturation = EffectSettings.Saturation(
+                        enabled = item.optBoolean(EFFECT_ENABLED, false),
+                        driveDb = item.optDouble("driveDb", 3.0).toFloat(),
+                        mixPercent = item.optInt("mixPercent", 30),
+                    ).sanitized()
+                }
+
+                TYPE_VOICE_COMPRESSOR -> {
+                    voiceCompressor = EffectSettings.VoiceCompressor(
+                        enabled = item.optBoolean(EFFECT_ENABLED, false),
+                        thresholdDb = item.optDouble("thresholdDb", -14.0).toFloat(),
+                        ratio = item.optDouble("ratio", 2.0).toFloat(),
+                        attackMs = item.optInt("attackMs", 3),
+                        releaseMs = item.optInt("releaseMs", 90),
+                        makeupDb = item.optDouble("makeupDb", 2.0).toFloat(),
+                    ).sanitized()
+                }
             }
         }
 
@@ -250,6 +290,8 @@ object ProfileJson {
             autoGain ?: EffectSettings.AutoGain(),
             limiter ?: EffectSettings.Limiter(),
             silenceRemover ?: EffectSettings.SilenceRemover(),
+            saturation ?: EffectSettings.Saturation(),
+            voiceCompressor ?: EffectSettings.VoiceCompressor(),
         )
     }
 }
