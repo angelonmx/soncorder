@@ -89,16 +89,16 @@ class UpdatesFragment : Fragment() {
             infoRow(
                 getString(R.string.upd_current_version),
                 BuildConfig.VERSION_NAME,
-            )
+            ).first
         )
         container.addView(
             infoRow(
                 getString(R.string.upd_current_code),
                 BuildConfig.VERSION_CODE.toString(),
-            )
+            ).first
         )
         container.addView(
-            infoRow(getString(R.string.upd_edition), getString(R.string.upd_edition_full))
+            infoRow(getString(R.string.upd_edition), getString(R.string.upd_edition_full)).first
         )
 
         val installed = infoRow(
@@ -112,7 +112,7 @@ class UpdatesFragment : Fragment() {
             infoRow(
                 getString(R.string.upd_device_architecture),
                 deviceAbi(),
-            )
+            ).first
         )
 
         val download = infoRow(
