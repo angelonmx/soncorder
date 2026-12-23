@@ -1,12 +1,16 @@
 package com.angelonmx.soncorder
 
+import android.Manifest
+import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.os.Build
 import android.os.Bundle
 import android.view.View
 import android.view.ViewGroup
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updateLayoutParams
@@ -36,6 +40,10 @@ class MainActivity : AppCompatActivity() {
 
     @Inject
     lateinit var updatePrefs: UpdatePrefs
+
+    private val pedirArchivosAudio = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge(
@@ -79,6 +87,22 @@ class MainActivity : AppCompatActivity() {
         PreferenceManager.setDefaultValues(this, R.xml.preferences, false)
 
         checkUpdatesOnStart(navController)
+        requestAudioPermissionIfNeeded()
+    }
+
+    /**
+     * En Android 13 o mas nuevo, sin permiso de archivos de audio la lista
+     * solo ve las grabaciones que hizo esta instalacion: las que quedaron de
+     * antes de reinstalar siguen en el telefono pero no aparecen. Se pide una
+     * vez al abrir, y si dice que no, la pantalla de permisos lo puede pedir
+     * despues.
+     */
+    private fun requestAudioPermissionIfNeeded() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+        val concedido = ContextCompat.checkSelfPermission(
+            this, Manifest.permission.READ_MEDIA_AUDIO,
+        ) == PackageManager.PERMISSION_GRANTED
+        if (!concedido) pedirArchivosAudio.launch(Manifest.permission.READ_MEDIA_AUDIO)
     }
 
     /**

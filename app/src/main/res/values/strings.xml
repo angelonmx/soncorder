@@ -402,6 +402,7 @@
     <string name="permissions_intro">Estos son los permisos que SonCorder necesita. Toca cada uno para verlo o cambiarlo en los ajustes del teléfono.</string>
     <string name="permission_microphone">Micrófono</string>
     <string name="permission_notifications">Notificaciones</string>
+    <string name="permission_audio_files">Archivos de audio</string>
     <string name="permission_battery">Optimización de batería</string>
     <string name="permission_install">Instalar aplicaciones desconocidas</string>
     <string name="permission_state_granted">Concedido</string>

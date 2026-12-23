@@ -3,6 +3,8 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- para ver las grabaciones que ya estan en el telefono (Android 13+) -->
+    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- para instalar una actualizacion descargada, con confirmacion del usuario -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />

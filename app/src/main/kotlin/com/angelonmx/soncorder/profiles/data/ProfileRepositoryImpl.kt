@@ -34,13 +34,21 @@ class ProfileRepositoryImpl @Inject constructor(
     init {
         // La cadena del perfil "Tipo Apple" cambio: se refresca ese perfil de
         // fabrica una sola vez, sin tocar los demas ni las copias del usuario.
+        //
+        // Se busca por nombre y no por la marca de fabrica: las versiones
+        // anteriores guardaban todos los perfiles con builtIn en false, asi
+        // que en un telefono que ya tenia la app la marca no servia de nada.
         if (prefs.getInt(KEY_BUILTINS_VERSION, 1) < BUILTINS_VERSION) {
             val nuevo = RecordingProfile.defaults()
                 .firstOrNull { it.name == BUILTIN_TIPO_APPLE }
             if (nuevo != null) {
                 val refrescados = _profiles.value.map { actual ->
-                    if (actual.builtIn && actual.name == BUILTIN_TIPO_APPLE) {
-                        actual.copy(effects = nuevo.effects, audioSource = nuevo.audioSource)
+                    if (actual.name == BUILTIN_TIPO_APPLE) {
+                        actual.copy(
+                            effects = nuevo.effects,
+                            audioSource = nuevo.audioSource,
+                            builtIn = true,
+                        )
                     } else {
                         actual
                     }
@@ -178,7 +186,7 @@ class ProfileRepositoryImpl @Inject constructor(
         const val KEY_SELECTED = "selected_profile_id"
         const val KEY_SEEDED = "seeded_defaults"
         const val KEY_BUILTINS_VERSION = "builtins_version"
-        const val BUILTINS_VERSION = 2
+        const val BUILTINS_VERSION = 3
         const val BUILTIN_TIPO_APPLE = "Tipo Apple"
     }
 }

@@ -74,7 +74,9 @@ object ProfileJson {
             audioSource = json.optInt(KEY_AUDIO_SOURCE, 1),
             inputDevice = InputDevicePreference.fromName(json.optString(KEY_INPUT_DEVICE)).name,
             effects = effectsFromJson(json.optJSONArray(KEY_EFFECTS)),
-            builtIn = false,
+            // el perfil de fabrica tiene que seguir siendo de fabrica al
+            // recargarlo: si no, se puede borrar y la migracion no lo encuentra
+            builtIn = json.optBoolean(KEY_BUILT_IN, false),
         )
     }
 

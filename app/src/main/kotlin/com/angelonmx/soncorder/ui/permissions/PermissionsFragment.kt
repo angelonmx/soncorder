@@ -26,8 +26,9 @@ import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * Permisos que la app necesita de verdad, con su estado y un toque para ir a
- * la pantalla del sistema que los concede. Solo cuatro: microfono,
- * notificaciones, bateria sin optimizar e instalar aplicaciones desconocidas
+ * la pantalla del sistema que los concede. Cinco: microfono, archivos de
+ * audio, notificaciones, bateria sin optimizar e instalar aplicaciones
+ * desconocidas
  * (para que el actualizador pueda instalar la version nueva).
  */
 class PermissionsFragment : Fragment() {
@@ -40,6 +41,10 @@ class PermissionsFragment : Fragment() {
     ) { refresh() }
 
     private val pedirNotificaciones = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { refresh() }
+
+    private val pedirArchivosAudio = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { refresh() }
 
@@ -57,6 +62,7 @@ class PermissionsFragment : Fragment() {
 
         binding.permMicAction.setOnClickListener { microphoneAction() }
         binding.permNotificationsAction.setOnClickListener { notificationsAction() }
+        binding.permAudioAction.setOnClickListener { audioFilesAction() }
         binding.permBatteryAction.setOnClickListener { openBatterySettings() }
         binding.permInstallAction.setOnClickListener { openInstallSettings() }
 
@@ -101,6 +107,23 @@ class PermissionsFragment : Fragment() {
             pedirNotificaciones.launch(Manifest.permission.POST_NOTIFICATIONS)
         } else {
             openNotificationSettings()
+        }
+    }
+
+    // ---------------- archivos de audio ----------------
+
+    private fun hasAudioFiles(): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return true
+        return ContextCompat.checkSelfPermission(
+            requireContext(), Manifest.permission.READ_MEDIA_AUDIO,
+        ) == PackageManager.PERMISSION_GRANTED
+    }
+
+    private fun audioFilesAction() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !hasAudioFiles()) {
+            pedirArchivosAudio.launch(Manifest.permission.READ_MEDIA_AUDIO)
+        } else {
+            openAppSettings()
         }
     }
 
@@ -169,6 +192,9 @@ class PermissionsFragment : Fragment() {
         pintar(binding.permMicState, binding.permMicAction, mic, aplica = true)
 
         pintar(binding.permNotificationsState, binding.permNotificationsAction, hasNotifications(), aplica = true)
+
+        val audioAplica = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+        pintar(binding.permAudioState, binding.permAudioAction, hasAudioFiles(), audioAplica)
 
         pintar(binding.permBatteryState, binding.permBatteryAction, isBatteryUnrestricted(), aplica = true)
 
